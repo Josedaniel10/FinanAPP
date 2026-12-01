@@ -24,14 +24,45 @@ export async function initializeDatabase(): Promise<void> {
 export function createApp() {
   const app = express();
 
-  // 2. Middlewares
-  app.use(cors());
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  // 2. Security headers & origin-validated CORS
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
+
+  app.use(
+    cors((req, callback) => {
+      const origin = req.header('Origin');
+      if (!origin) {
+        return callback(null, { origin: false, credentials: true });
+      }
+
+      const host = req.header('Host');
+      const allowedLocalOrigins = [
+        'http://localhost:3000',
+        'http://127.0.0.1:3000',
+        ...(host ? [`https://${host}`, `http://${host}`] : []),
+        ...env.CORS_ORIGIN,
+      ];
+
+      if (allowedLocalOrigins.includes(origin)) {
+        return callback(null, { origin: true, credentials: true });
+      }
+
+      return callback(null, { origin: false });
+    })
+  );
+
   app.use(express.json({ limit: '15mb' }));
   app.use(express.urlencoded({ extended: true, limit: '15mb' }));
 
   // Middleware ensuring MongoDB Atlas is ready for transactional API requests
   app.use('/api/v1', (req, res, next) => {
-    if (req.path === '/health' || req.path.startsWith('/ai')) {
+    if (req.path === '/health') {
       return next();
     }
     if (mongoose.connection.readyState !== 1) {

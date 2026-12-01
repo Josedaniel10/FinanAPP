@@ -5,6 +5,7 @@ import { authService } from '../../auth/services/auth.service';
 import { POPULAR_CURRENCIES } from '../../../shared/constants/currencies';
 import { showToast } from '../../../stores/toastStore';
 import { useQueryClient } from '@tanstack/react-query';
+import { invalidateFinancialCache } from '../../../shared/lib/query-client';
 import {
   Sparkles,
   ArrowRight,
@@ -62,10 +63,7 @@ export const OnboardingModal: React.FC = () => {
       }
 
       // Invalidate relevant React Query caches
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
-      queryClient.invalidateQueries({ queryKey: ['financial-analytics'] });
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
-      queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      invalidateFinancialCache(queryClient);
 
       showToast({
         type: 'success',

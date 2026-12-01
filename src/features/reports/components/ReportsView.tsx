@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../../auth/hooks/useAuth';
-import { transactionService } from '../../transactions/services/transaction.service';
-import { Transaction } from '../../transactions/types';
 import { reportService, ReportFilter, PeriodAnalytics } from '../services/report.service';
 import { useAccountsQuery } from '../../accounts/hooks/useAccountsQuery';
+import { useTransactionsQuery } from '../../transactions/hooks/useTransactionsQuery';
 import {
   FileSpreadsheet,
   PieChart,
@@ -53,10 +52,6 @@ export const ReportsView: React.FC = () => {
   // Active view tab in Reports
   const [activeTab, setActiveTab] = useState<ViewTab>('OVERVIEW');
 
-  // Data fetching state
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
   // Compute active date range
   const dateRange = useMemo(() => {
     if (period === 'CUSTOM') {
@@ -68,25 +63,20 @@ export const ReportsView: React.FC = () => {
     return reportService.getDateRangeForPeriod(period);
   }, [period, customStart, customEnd]);
 
-  const loadReportData = async () => {
-    setIsLoading(true);
-    try {
-      const res = await transactionService.getTransactions({
-        startDate: dateRange.startDate,
-        endDate: dateRange.endDate,
-      });
-      setTransactions(res.data);
-    } catch (err) {
-      console.error('Error al cargar transacciones del reporte:', err);
-      showToast({ type: 'error', message: 'No se pudieron cargar los datos del reporte.' });
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const {
+    data: transactions = [],
+    isLoading,
+    isError,
+  } = useTransactionsQuery({
+    startDate: dateRange.startDate,
+    endDate: dateRange.endDate,
+  });
 
   useEffect(() => {
-    loadReportData();
-  }, [dateRange.startDate, dateRange.endDate]);
+    if (isError) {
+      showToast({ type: 'error', message: 'No se pudieron cargar los datos del reporte.' });
+    }
+  }, [isError]);
 
   // Apply secondary filters (Account, Type, Category, Search query)
   const filteredTransactions = useMemo(() => {
@@ -162,13 +152,13 @@ export const ReportsView: React.FC = () => {
     showToast({ type: 'success', message: `Exportadas ${filteredTransactions.length} transacciones a CSV.` });
   };
 
-  const handleDownloadPDF = () => {
+  const handleDownloadPDF = async () => {
     if (filteredTransactions.length === 0) {
       showToast({ type: 'warning', message: 'No hay datos en el periodo para generar el reporte.' });
       return;
     }
     try {
-      reportService.exportToPDF(
+      await reportService.exportToPDF(
         filteredTransactions,
         analytics,
         user,

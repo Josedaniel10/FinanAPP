@@ -1,33 +1,87 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { motion } from 'motion/react';
-import { AuthProvider } from './features/auth/context/AuthContext';
 import { useAuth } from './features/auth/hooks/useAuth';
 import { useAuthStore } from './stores/authStore';
-import { useUIStore, AppTab } from './stores/uiStore';
+import { useUIStore } from './stores/uiStore';
 import { LoginForm } from './features/auth/components/LoginForm';
 import { RegisterForm } from './features/auth/components/RegisterForm';
 import { Sidebar } from './shared/components/Sidebar';
 import { AppHeader } from './shared/components/AppHeader';
 import { BottomNavBar } from './shared/components/BottomNavBar';
-import { WelcomeDashboard } from './features/dashboard/components/WelcomeDashboard';
-import { FinancialHistoryView } from './features/transactions/components/FinancialHistoryView';
-import { BudgetsView } from './features/budgets/components/BudgetsView';
-import { CategoriesView } from './features/categories/components/CategoriesView';
-import { AccountsView } from './features/accounts/components/AccountsView';
-import { SavingsView } from './features/savings/components/SavingsView';
-import { ReportsView } from './features/reports/components/ReportsView';
-import { AdminUsersView } from './features/admin/components/AdminUsersView';
-import { UserProfileView } from './features/profile/components/UserProfileView';
-import { OnboardingModal } from './features/onboarding/components/OnboardingModal';
-import { AppShellSkeleton } from './shared/components/PageSkeletons';
+import {
+  AppShellSkeleton,
+  DesktopDashboardSkeleton,
+  HistoryListSkeleton,
+  AccountsGridSkeleton,
+  BudgetsGridSkeleton,
+  SavingsGridSkeleton,
+  ReportsContentSkeleton,
+  CategoriesGridSkeleton,
+  AdminUsersListSkeleton,
+} from './shared/components/PageSkeletons';
 import { DSFab, DSToastContainer } from './design-system';
 import { TransactionModal } from './features/transactions/components/TransactionModal';
-import { VoiceTransactionModal } from './features/transactions/components/VoiceTransactionModal';
 import { useAccountsQuery } from './features/accounts/hooks/useAccountsQuery';
+import { useCategoriesQuery } from './features/categories/hooks/useCategoriesQuery';
 import { useCreateTransactionMutation } from './features/transactions/hooks/useTransactionsQuery';
-import { categoryService } from './features/categories/services/category.service';
-import { Category, CreateTransactionPayload } from './features/transactions/types';
+import { CreateTransactionPayload } from './features/transactions/types';
 import { Wallet, Plus } from 'lucide-react';
+
+const WelcomeDashboard = lazy(() =>
+  import('./features/dashboard/components/WelcomeDashboard').then((m) => ({
+    default: m.WelcomeDashboard,
+  }))
+);
+const FinancialHistoryView = lazy(() =>
+  import('./features/transactions/components/FinancialHistoryView').then((m) => ({
+    default: m.FinancialHistoryView,
+  }))
+);
+const BudgetsView = lazy(() =>
+  import('./features/budgets/components/BudgetsView').then((m) => ({
+    default: m.BudgetsView,
+  }))
+);
+const CategoriesView = lazy(() =>
+  import('./features/categories/components/CategoriesView').then((m) => ({
+    default: m.CategoriesView,
+  }))
+);
+const AccountsView = lazy(() =>
+  import('./features/accounts/components/AccountsView').then((m) => ({
+    default: m.AccountsView,
+  }))
+);
+const SavingsView = lazy(() =>
+  import('./features/savings/components/SavingsView').then((m) => ({
+    default: m.SavingsView,
+  }))
+);
+const ReportsView = lazy(() =>
+  import('./features/reports/components/ReportsView').then((m) => ({
+    default: m.ReportsView,
+  }))
+);
+const AdminUsersView = lazy(() =>
+  import('./features/admin/components/AdminUsersView').then((m) => ({
+    default: m.AdminUsersView,
+  }))
+);
+const UserProfileView = lazy(() =>
+  import('./features/profile/components/UserProfileView').then((m) => ({
+    default: m.UserProfileView,
+  }))
+);
+const OnboardingModal = lazy(() =>
+  import('./features/onboarding/components/OnboardingModal').then((m) => ({
+    default: m.OnboardingModal,
+  }))
+);
+const VoiceTransactionModal = lazy(() =>
+  import('./features/transactions/components/VoiceTransactionModal').then((m) => ({
+    default: m.VoiceTransactionModal,
+  }))
+);
 
 const MainAppContent: React.FC = () => {
   const { user, isLoading } = useAuth();
@@ -38,9 +92,9 @@ const MainAppContent: React.FC = () => {
   const [isFabModalOpen, setIsFabModalOpen] = useState(false);
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [prefilledVoiceTx, setPrefilledVoiceTx] = useState<Partial<CreateTransactionPayload> | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]);
   const mainRef = useRef<HTMLElement>(null);
-  const { data: accounts = [] } = useAccountsQuery();
+  const { data: accounts = [] } = useAccountsQuery(Boolean(user));
+  const { data: categories = [] } = useCategoriesQuery(Boolean(user));
   const createTxMutation = useCreateTransactionMutation();
 
   useEffect(() => {
@@ -51,14 +105,6 @@ const MainAppContent: React.FC = () => {
     mainRef.current?.scrollTo({ top: 0 });
     window.scrollTo({ top: 0 });
   }, [activeTab]);
-
-  useEffect(() => {
-    if (user) {
-      categoryService.getCategories().then((res: { data: Category[] }) => {
-        setCategories(res.data);
-      }).catch(() => {});
-    }
-  }, [user]);
 
   if (isLoading) {
     return <AppShellSkeleton />;
@@ -89,26 +135,58 @@ const MainAppContent: React.FC = () => {
               className="w-full min-w-0"
             >
               {activeTab === 'dashboard' && (
-                <WelcomeDashboard
-                  onNavigateToHistory={() => setActiveTab('history')}
-                  onNavigateToAccounts={() => setActiveTab('accounts')}
-                  onNavigateToBudgets={() => setActiveTab('budgets')}
-                  onNavigateToSavings={() => setActiveTab('savings')}
-                  onNavigateToReports={() => setActiveTab('reports')}
-                  onNavigateToProfile={() => setActiveTab('profile')}
-                  onOpenVoiceAI={() => setIsVoiceModalOpen(true)}
-                />
+                <Suspense fallback={<DesktopDashboardSkeleton />}>
+                  <WelcomeDashboard
+                    onNavigateToHistory={() => setActiveTab('history')}
+                    onNavigateToAccounts={() => setActiveTab('accounts')}
+                    onNavigateToBudgets={() => setActiveTab('budgets')}
+                    onNavigateToSavings={() => setActiveTab('savings')}
+                    onNavigateToReports={() => setActiveTab('reports')}
+                    onNavigateToProfile={() => setActiveTab('profile')}
+                    onOpenVoiceAI={() => setIsVoiceModalOpen(true)}
+                  />
+                </Suspense>
               )}
               {activeTab === 'history' && (
-                <FinancialHistoryView onNavigateToDashboard={() => setActiveTab('dashboard')} />
+                <Suspense fallback={<HistoryListSkeleton />}>
+                  <FinancialHistoryView onNavigateToDashboard={() => setActiveTab('dashboard')} />
+                </Suspense>
               )}
-              {activeTab === 'accounts' && <AccountsView />}
-              {activeTab === 'budgets' && <BudgetsView />}
-              {activeTab === 'savings' && <SavingsView />}
-              {activeTab === 'reports' && <ReportsView />}
-              {activeTab === 'categories' && <CategoriesView />}
-              {activeTab === 'admin' && <AdminUsersView />}
-              {activeTab === 'profile' && <UserProfileView />}
+              {activeTab === 'accounts' && (
+                <Suspense fallback={<AccountsGridSkeleton />}>
+                  <AccountsView />
+                </Suspense>
+              )}
+              {activeTab === 'budgets' && (
+                <Suspense fallback={<BudgetsGridSkeleton />}>
+                  <BudgetsView />
+                </Suspense>
+              )}
+              {activeTab === 'savings' && (
+                <Suspense fallback={<SavingsGridSkeleton />}>
+                  <SavingsView />
+                </Suspense>
+              )}
+              {activeTab === 'reports' && (
+                <Suspense fallback={<ReportsContentSkeleton />}>
+                  <ReportsView />
+                </Suspense>
+              )}
+              {activeTab === 'categories' && (
+                <Suspense fallback={<CategoriesGridSkeleton />}>
+                  <CategoriesView />
+                </Suspense>
+              )}
+              {activeTab === 'admin' && (
+                <Suspense fallback={<AdminUsersListSkeleton />}>
+                  <AdminUsersView />
+                </Suspense>
+              )}
+              {activeTab === 'profile' && (
+                <Suspense fallback={<DesktopDashboardSkeleton />}>
+                  <UserProfileView />
+                </Suspense>
+              )}
             </motion.div>
           </main>
         </div>
@@ -142,26 +220,33 @@ const MainAppContent: React.FC = () => {
             setIsFabModalOpen(false);
             setIsVoiceModalOpen(true);
           }}
-          onCategoryCreated={(newCat) => setCategories((prev) => [...prev, newCat])}
         />
 
         {/* Interactive AI Voice Transaction Modal */}
-        <VoiceTransactionModal
-          isOpen={isVoiceModalOpen}
-          onClose={() => setIsVoiceModalOpen(false)}
-          categories={categories}
-          accounts={accounts as any}
-          onSaveTransaction={async (payload) => {
-            await createTxMutation.mutateAsync(payload);
-          }}
-          onOpenFullForm={(prefilled) => {
-            setPrefilledVoiceTx(prefilled);
-            setIsFabModalOpen(true);
-          }}
-        />
+        {isVoiceModalOpen && (
+          <Suspense fallback={null}>
+            <VoiceTransactionModal
+              isOpen={isVoiceModalOpen}
+              onClose={() => setIsVoiceModalOpen(false)}
+              categories={categories}
+              accounts={accounts as any}
+              onSaveTransaction={async (payload) => {
+                await createTxMutation.mutateAsync(payload);
+              }}
+              onOpenFullForm={(prefilled) => {
+                setPrefilledVoiceTx(prefilled);
+                setIsFabModalOpen(true);
+              }}
+            />
+          </Suspense>
+        )}
 
         {/* Fast First-Time Onboarding Modal */}
-        <OnboardingModal />
+        {!user.hasCompletedOnboarding && (
+          <Suspense fallback={null}>
+            <OnboardingModal />
+          </Suspense>
+        )}
 
         {/* Non-intrusive Floating Feedback Snackbars/Toasts */}
         <DSToastContainer />
@@ -255,9 +340,5 @@ const MainAppContent: React.FC = () => {
 };
 
 export default function App() {
-  return (
-    <AuthProvider>
-      <MainAppContent />
-    </AuthProvider>
-  );
+  return <MainAppContent />;
 }

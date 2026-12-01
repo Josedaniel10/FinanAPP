@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Calendar, Tag } from 'lucide-react';
 import { Budget, CreateBudgetPayload, BudgetPeriod } from '../types';
-import { transactionService } from '../../transactions/services/transaction.service';
-import { Category } from '../../transactions/types';
+import { useCategoriesQuery } from '../../categories/hooks/useCategoriesQuery';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
 import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
 import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
@@ -21,7 +20,11 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   initialBudget,
 }) => {
   const { preferredCurrency } = useCurrency();
-  const [categories, setCategories] = useState<Category[]>([]);
+  const { data: allCategories = [] } = useCategoriesQuery(isOpen);
+  const categories = useMemo(
+    () => allCategories.filter((c) => c.type === 'EXPENSE'),
+    [allCategories]
+  );
   const [categoryId, setCategoryId] = useState('');
   const [name, setName] = useState('');
   const [limitAmount, setLimitAmount] = useState('');
@@ -65,16 +68,6 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setError(null);
-      transactionService
-        .getCategories()
-        .then((res) => {
-          const expenseCats = (res.data || []).filter((c) => c.type === 'EXPENSE');
-          setCategories(expenseCats);
-          if (!initialBudget && expenseCats.length > 0) {
-            setCategoryId(expenseCats[0].id);
-          }
-        })
-        .catch((err) => console.error('Error loading categories for budget:', err));
 
       if (initialBudget) {
         setCategoryId(initialBudget.categoryId);
@@ -92,9 +85,12 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
           setStartDate(defaultDates.start);
           setEndDate(defaultDates.end);
         }
+        if (categories.length > 0) {
+          setCategoryId((prev) => prev || categories[0].id);
+        }
       }
     }
-  }, [isOpen, initialBudget]);
+  }, [isOpen, initialBudget, categories]);
 
   const handlePeriodChange = (newPeriod: BudgetPeriod) => {
     setPeriod(newPeriod);

@@ -57,12 +57,18 @@ export class AuthRepository {
   }
 
   async update(id: string, updates: Partial<User>): Promise<User | null> {
+    const allowedUpdates: Record<string, any> = { updatedAt: new Date() };
+    if (updates.name !== undefined) allowedUpdates.name = updates.name;
+    if (updates.preferredCurrency !== undefined) allowedUpdates.preferredCurrency = updates.preferredCurrency;
+    if (updates.hasCompletedOnboarding !== undefined) allowedUpdates.hasCompletedOnboarding = updates.hasCompletedOnboarding;
+    if (updates.passwordHash !== undefined) allowedUpdates.passwordHash = updates.passwordHash;
+    if (updates.role !== undefined) allowedUpdates.role = updates.role;
+    if (updates.failedLoginAttempts !== undefined) allowedUpdates.failedLoginAttempts = updates.failedLoginAttempts;
+    if (updates.lockUntil !== undefined) allowedUpdates.lockUntil = updates.lockUntil;
+
     const updated = await UserModel.findByIdAndUpdate(
       id,
-      {
-        ...updates,
-        updatedAt: new Date(),
-      },
+      { $set: allowedUpdates },
       { new: true }
     ).lean();
     return updated ? mapDocToUser(updated) : null;

@@ -57,7 +57,13 @@ export class AccountService {
       await this.repository.clearDefault(userId);
     }
 
-    const updated = await this.repository.update(accountId, dto);
+    const sanitizedUpdates: Partial<Account> = {};
+    if (dto.name !== undefined) sanitizedUpdates.name = dto.name.trim();
+    if (dto.type !== undefined) sanitizedUpdates.type = dto.type;
+    if (dto.currency !== undefined) sanitizedUpdates.currency = dto.currency.trim().toUpperCase();
+    if (dto.isDefault !== undefined) sanitizedUpdates.isDefault = Boolean(dto.isDefault);
+
+    const updated = await this.repository.update(accountId, sanitizedUpdates);
     if (!updated) {
       throw new AppError(500, 'Error actualizando la cuenta.');
     }

@@ -13,3 +13,15 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+export function invalidateFinancialCache(client: QueryClient = queryClient): void {
+  client.invalidateQueries({ queryKey: ['transactions'] });
+  client.invalidateQueries({ queryKey: ['accounts'] });
+  client.invalidateQueries({ queryKey: ['budgets'] });
+  client.invalidateQueries({ queryKey: ['savings'] });
+  client.invalidateQueries({ queryKey: ['categories'] });
+}
+
+export function clearAllAppCache(): void {
+  queryClient.clear();
+}

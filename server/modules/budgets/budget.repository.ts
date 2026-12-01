@@ -71,20 +71,22 @@ export class BudgetRepository {
   }
 
   async update(id: string, updates: Partial<Budget>): Promise<Budget | null> {
-    const docUpdates: Record<string, any> = {
-      ...updates,
-      updatedAt: new Date(),
-    };
-    delete docUpdates.id;
-    delete docUpdates._id;
+    const docUpdates: Record<string, any> = { updatedAt: new Date() };
+    if (updates.categoryId !== undefined) docUpdates.categoryId = updates.categoryId;
+    if (updates.name !== undefined) docUpdates.name = updates.name.trim() || undefined;
+    if (updates.period !== undefined) docUpdates.period = updates.period;
+    if (updates.startDate !== undefined) docUpdates.startDate = updates.startDate;
+    if (updates.endDate !== undefined) docUpdates.endDate = updates.endDate;
 
-    if (typeof docUpdates.limitAmount === 'number') {
-      docUpdates.limitAmount = Math.round(docUpdates.limitAmount * 100) / 100;
+    if (typeof updates.limitAmount === 'number') {
+      docUpdates.limitAmount = Math.round(updates.limitAmount * 100) / 100;
     }
 
-    const updated = await BudgetModel.findByIdAndUpdate(id, docUpdates, {
-      new: true,
-    }).lean();
+    const updated = await BudgetModel.findByIdAndUpdate(
+      id,
+      { $set: docUpdates },
+      { new: true }
+    ).lean();
 
     return updated ? mapDocToBudget(updated) : null;
   }

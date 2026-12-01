@@ -1,8 +1,13 @@
 import { apiClient } from '../../../shared/lib/api-client';
-import { Transaction, FinancialSummary } from '../../transactions/types';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { Transaction } from '../../transactions/types';
 import { getCurrencyInfo } from '../../../shared/constants/currencies';
+
+function sanitizeCsvValue(value: string): string {
+  const safe = value.replace(/\r?\n/g, ' ');
+  const needsFormulaGuard = /^[=+\-@\t\r]/.test(safe);
+  const guarded = needsFormulaGuard ? `'${safe}` : safe;
+  return `"${guarded.replace(/"/g, '""')}"`;
+}
 
 export interface ReportFilter {
   period: 'THIS_MONTH' | 'LAST_MONTH' | 'LAST_3_MONTHS' | 'THIS_YEAR' | 'ALL' | 'CUSTOM';
@@ -340,16 +345,16 @@ export const reportService = {
     };
 
     const rows = transactions.map((t) => [
-      t.date,
-      `"${(t.description || '').replace(/"/g, '""')}"`,
-      typeLabels[t.type] || t.type,
-      `"${(t.category?.name || 'General').replace(/"/g, '""')}"`,
+      sanitizeCsvValue(t.date || ''),
+      sanitizeCsvValue(t.description || ''),
+      sanitizeCsvValue(typeLabels[t.type] || t.type),
+      sanitizeCsvValue(t.category?.name || 'General'),
       t.amount.toFixed(2),
-      t.account?.currency || 'USD',
-      `"${(t.account?.name || 'Cuenta').replace(/"/g, '""')}"`,
-      `"${(t.destinationAccount?.name || '').replace(/"/g, '""')}"`,
-      paymentMethodLabels[t.paymentMethod || 'OTHER'] || t.paymentMethod,
-      `"${(t.notes || '').replace(/"/g, '""')}"`,
+      sanitizeCsvValue(t.account?.currency || 'USD'),
+      sanitizeCsvValue(t.account?.name || 'Cuenta'),
+      sanitizeCsvValue(t.destinationAccount?.name || ''),
+      sanitizeCsvValue(paymentMethodLabels[t.paymentMethod || 'OTHER'] || t.paymentMethod || ''),
+      sanitizeCsvValue(t.notes || ''),
     ]);
 
     // Use semicolon as delimiter for Excel compatibility in Spanish locales
@@ -371,7 +376,7 @@ export const reportService = {
   },
 
   // Export structured PDF with executive design and auto-download
-  exportToPDF(
+  async exportToPDF(
     transactions: Transaction[],
     analytics: PeriodAnalytics,
     user: { name?: string; email?: string } | null,
@@ -379,7 +384,12 @@ export const reportService = {
     endDate: string,
     fileNamePrefix = 'reporte_financiero',
     currencyCode = 'USD'
-  ): void {
+  ): Promise<void> {
+    const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
+      import('jspdf'),
+      import('jspdf-autotable'),
+    ]);
+
     const curr = getCurrencyInfo(currencyCode);
     const sym = curr.symbol;
 

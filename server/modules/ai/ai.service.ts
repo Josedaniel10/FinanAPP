@@ -545,7 +545,8 @@ Debes responder ÚNICAMENTE con un objeto JSON que siga esta estructura, sin tex
 
     if (accounts && accounts.length > 0) {
       for (const acc of accounts) {
-        const accRegex = new RegExp(`\\b${acc.name}\\b`, 'i');
+        const escapedAccName = acc.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const accRegex = new RegExp(`\\b${escapedAccName}\\b`, 'i');
         if (accRegex.test(rawLower)) {
           if (!cuentaOrigen) {
             cuentaOrigen = acc.name;

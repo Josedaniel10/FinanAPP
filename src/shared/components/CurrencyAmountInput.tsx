@@ -11,6 +11,7 @@ import { Check, ChevronDown, Search, X, Globe } from 'lucide-react';
 import { authService } from '../../features/auth/services/auth.service';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { useQueryClient } from '@tanstack/react-query';
+import { invalidateFinancialCache } from '../lib/query-client';
 import { showToast } from '../../stores/toastStore';
 
 export interface CurrencyAmountInputProps {
@@ -118,10 +119,7 @@ export const CurrencyAmountInput: React.FC<CurrencyAmountInputProps> = ({
         if (res.data?.user) {
           setUser(res.data.user);
         }
-        queryClient.invalidateQueries({ queryKey: ['accounts'] });
-        queryClient.invalidateQueries({ queryKey: ['financial-analytics'] });
-        queryClient.invalidateQueries({ queryKey: ['budgets'] });
-        queryClient.invalidateQueries({ queryKey: ['transactions'] });
+        invalidateFinancialCache(queryClient);
         const chosen = getCurrencyInfo(code);
         showToast({
           type: 'success',

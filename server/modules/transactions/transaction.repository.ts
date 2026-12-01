@@ -32,6 +32,50 @@ export class TransactionRepository {
     return docs.map(mapDocToTransaction);
   }
 
+  async findByUserIdWithFilters(
+    userId: string,
+    filters?: {
+      type?: TransactionType;
+      categoryId?: string;
+      accountId?: string;
+      startDate?: string;
+      endDate?: string;
+      search?: string;
+    }
+  ): Promise<Transaction[]> {
+    const query: Record<string, any> = { userId };
+
+    if (filters?.type) query.type = filters.type;
+    if (filters?.categoryId) query.categoryId = filters.categoryId;
+    if (filters?.accountId) {
+      query.$or = [
+        { accountId: filters.accountId },
+        { destinationAccountId: filters.accountId },
+      ];
+    }
+    if (filters?.startDate || filters?.endDate) {
+      query.date = {};
+      if (filters.startDate) query.date.$gte = filters.startDate;
+      if (filters.endDate) query.date.$lte = filters.endDate;
+    }
+    if (filters?.search?.trim()) {
+      const escapedSearch = filters.search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const regex = new RegExp(escapedSearch, 'i');
+      const searchCond = [{ description: regex }, { notes: regex }];
+      if (query.$or) {
+        query.$and = [{ $or: query.$or }, { $or: searchCond }];
+        delete query.$or;
+      } else {
+        query.$or = searchCond;
+      }
+    }
+
+    const docs = await TransactionModel.find(query)
+      .sort({ date: -1, createdAt: -1 })
+      .lean();
+    return docs.map(mapDocToTransaction);
+  }
+
   async findById(id: string): Promise<Transaction | null> {
     const doc = await TransactionModel.findById(id).lean();
     return doc ? mapDocToTransaction(doc) : null;
@@ -71,23 +115,31 @@ export class TransactionRepository {
   }
 
   async update(id: string, updates: Partial<Transaction>): Promise<Transaction | null> {
-    const docUpdates: Record<string, any> = {
-      ...updates,
-      updatedAt: new Date(),
-    };
-    delete docUpdates.id;
-    delete docUpdates._id;
-
-    if (typeof docUpdates.amount === 'number') {
-      docUpdates.amount = Math.round(docUpdates.amount * 100) / 100;
+    const docUpdates: Record<string, any> = { updatedAt: new Date() };
+    if (updates.accountId !== undefined) docUpdates.accountId = updates.accountId;
+    if (updates.categoryId !== undefined) docUpdates.categoryId = updates.categoryId;
+    if (updates.type !== undefined) docUpdates.type = updates.type;
+    if (updates.description !== undefined) docUpdates.description = updates.description.trim();
+    if (updates.date !== undefined) docUpdates.date = updates.date;
+    if (updates.recurrence !== undefined) docUpdates.recurrence = updates.recurrence;
+    if (updates.paymentMethod !== undefined) docUpdates.paymentMethod = updates.paymentMethod;
+    if (updates.notes !== undefined) docUpdates.notes = updates.notes?.trim() || undefined;
+    if (updates.destinationAccountId !== undefined) {
+      docUpdates.destinationAccountId = updates.destinationAccountId;
     }
-    if (typeof docUpdates.destinationAmount === 'number') {
-      docUpdates.destinationAmount = Math.round(docUpdates.destinationAmount * 100) / 100;
+
+    if (typeof updates.amount === 'number') {
+      docUpdates.amount = Math.round(updates.amount * 100) / 100;
+    }
+    if (typeof updates.destinationAmount === 'number') {
+      docUpdates.destinationAmount = Math.round(updates.destinationAmount * 100) / 100;
     }
 
-    const updated = await TransactionModel.findByIdAndUpdate(id, docUpdates, {
-      new: true,
-    }).lean();
+    const updated = await TransactionModel.findByIdAndUpdate(
+      id,
+      { $set: docUpdates },
+      { new: true }
+    ).lean();
 
     return updated ? mapDocToTransaction(updated) : null;
   }

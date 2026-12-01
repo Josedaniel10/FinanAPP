@@ -1,4 +1,4 @@
-import React, { forwardRef, InputHTMLAttributes, ReactNode } from 'react';
+import React, { forwardRef, InputHTMLAttributes, ReactNode, useId } from 'react';
 import { dsTokens } from '../tokens';
 
 export interface DSInputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -26,7 +26,8 @@ export const DSInput = forwardRef<HTMLInputElement, DSInputProps>(
     },
     ref
   ) => {
-    const inputId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    const generatedId = useId();
+    const inputId = id || generatedId;
 
     const baseInputStyles =
       'w-full bg-[#F6F8F7] border text-[#11181C] text-sm placeholder:text-[#9BA1A6] focus:outline-none focus:bg-white focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ' +

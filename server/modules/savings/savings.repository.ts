@@ -55,18 +55,26 @@ export class SavingsRepository {
   }
 
   async update(id: string, updates: Partial<SavingsGoal>): Promise<SavingsGoal | null> {
-    const docUpdates: Record<string, any> = { ...updates, updatedAt: new Date() };
-    delete docUpdates.id;
-    delete docUpdates._id;
+    const docUpdates: Record<string, any> = { updatedAt: new Date() };
+    if (updates.name !== undefined) docUpdates.name = updates.name.trim();
+    if (updates.targetDate !== undefined) docUpdates.targetDate = updates.targetDate;
+    if (updates.color !== undefined) docUpdates.color = updates.color;
+    if (updates.icon !== undefined) docUpdates.icon = updates.icon;
+    if (updates.accountId !== undefined) docUpdates.accountId = updates.accountId;
+    if (updates.isCompleted !== undefined) docUpdates.isCompleted = Boolean(updates.isCompleted);
 
-    if (typeof docUpdates.targetAmount === 'number') {
-      docUpdates.targetAmount = Math.round(docUpdates.targetAmount * 100) / 100;
+    if (typeof updates.targetAmount === 'number') {
+      docUpdates.targetAmount = Math.round(updates.targetAmount * 100) / 100;
     }
-    if (typeof docUpdates.currentAmount === 'number') {
-      docUpdates.currentAmount = Math.round(docUpdates.currentAmount * 100) / 100;
+    if (typeof updates.currentAmount === 'number') {
+      docUpdates.currentAmount = Math.round(updates.currentAmount * 100) / 100;
     }
 
-    const updated = await SavingsGoalModel.findByIdAndUpdate(id, docUpdates, { new: true }).lean();
+    const updated = await SavingsGoalModel.findByIdAndUpdate(
+      id,
+      { $set: docUpdates },
+      { new: true }
+    ).lean();
     return updated ? mapDocToSavingsGoal(updated) : null;
   }
 

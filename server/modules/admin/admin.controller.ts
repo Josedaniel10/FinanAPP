@@ -11,24 +11,29 @@ import { AppError } from '../../errors/app-error.js';
 
 export class AdminController {
   async getUsers(_req: AuthenticatedRequest, res: Response): Promise<void> {
-    const users = await authRepository.findAll();
-    // Strip passwords and enhance with activity stats
-    const safeUsers = await Promise.all(
-      users.map(async (u) => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { passwordHash: _, ...safe } = u;
-        const [accountCount, transactionCount] = await Promise.all([
-          AccountModel.countDocuments({ userId: u.id }),
-          TransactionModel.countDocuments({ userId: u.id }),
-        ]);
-        return {
-          ...safe,
-          accountCount,
-          transactionCount,
-          isLocked: Boolean(u.lockUntil && u.lockUntil > Date.now()),
-        };
-      })
+    const [users, accountCounts, txCounts] = await Promise.all([
+      authRepository.findAll(),
+      AccountModel.aggregate([{ $group: { _id: '$userId', count: { $sum: 1 } } }]),
+      TransactionModel.aggregate([{ $group: { _id: '$userId', count: { $sum: 1 } } }]),
+    ]);
+
+    const accCountMap = new Map<string, number>(
+      accountCounts.map((item: any) => [String(item._id), item.count])
     );
+    const txCountMap = new Map<string, number>(
+      txCounts.map((item: any) => [String(item._id), item.count])
+    );
+
+    const safeUsers = users.map((u) => {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      const { passwordHash: _, ...safe } = u;
+      return {
+        ...safe,
+        accountCount: accCountMap.get(u.id) || 0,
+        transactionCount: txCountMap.get(u.id) || 0,
+        isLocked: Boolean(u.lockUntil && u.lockUntil > Date.now()),
+      };
+    });
 
     res.json({
       success: true,

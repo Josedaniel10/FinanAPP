@@ -27,6 +27,12 @@ export const authService = {
     });
   },
 
+  async logout(): Promise<{ message: string }> {
+    return apiClient<{ message: string }>('/auth/logout', {
+      method: 'POST',
+    });
+  },
+
   async getCurrentUser(): Promise<UserResponse> {
     return apiClient<UserResponse>('/auth/me', {
       method: 'GET',

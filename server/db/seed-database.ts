@@ -3,6 +3,7 @@ import { UserModel } from '../modules/auth/user.model.js';
 import { AccountModel } from '../modules/accounts/account.model.js';
 import { CategoryModel } from '../modules/categories/category.model.js';
 import { DEFAULT_SYSTEM_CATEGORIES } from './seed-categories.js';
+import { env } from '../config/env.js';
 
 export async function runDatabaseSeed(): Promise<void> {
   // 1. Seed System Categories
@@ -24,39 +25,36 @@ export async function runDatabaseSeed(): Promise<void> {
     console.log(`✅ [MongoDB Seed] ${categoriesToSeed.length} categorías del sistema sembradas.`);
   }
 
-  // 2. Ensure Admin Demo User
-  const adminEmail = 'demo@finanapp.com';
-  const existingAdmin = await UserModel.findOne({ email: adminEmail });
+  // 2. Seed initial Admin user only if explicitly configured via ADMIN_SEED_PASSWORD
+  if (env.ADMIN_SEED_PASSWORD) {
+    const adminEmail = 'demo@finanapp.com';
+    const existingAdmin = await UserModel.findOne({ email: adminEmail });
 
-  if (!existingAdmin) {
-    console.log('🌱 [MongoDB Seed] Creando usuario Administrador inicial...');
-    const adminUserId = 'user-admin-001';
-    const passwordHash = bcrypt.hashSync('Demo123456', 10);
+    if (!existingAdmin) {
+      const adminUserId = 'user-admin-001';
+      const passwordHash = bcrypt.hashSync(env.ADMIN_SEED_PASSWORD, 10);
 
-    await UserModel.create({
-      _id: adminUserId,
-      name: 'Administrador Demo',
-      email: adminEmail,
-      passwordHash,
-      role: 'ADMIN',
-      failedLoginAttempts: 0,
-      lockUntil: null,
-    });
+      await UserModel.create({
+        _id: adminUserId,
+        name: 'Administrador Principal',
+        email: adminEmail,
+        passwordHash,
+        role: 'ADMIN',
+        failedLoginAttempts: 0,
+        lockUntil: null,
+      });
 
-    await AccountModel.create({
-      _id: 'acc-admin-001',
-      userId: adminUserId,
-      name: 'Cuenta Principal',
-      type: 'CASH',
-      balance: 2500.0,
-      currency: 'USD',
-      isDefault: true,
-    });
+      await AccountModel.create({
+        _id: 'acc-admin-001',
+        userId: adminUserId,
+        name: 'Cuenta Principal',
+        type: 'CASH',
+        balance: 2500.0,
+        currency: 'USD',
+        isDefault: true,
+      });
 
-    console.log('✅ [MongoDB Seed] Usuario Administrador sembrado: demo@finanapp.com / Demo123456 (Rol: ADMIN)');
-  } else if (existingAdmin.role !== 'ADMIN') {
-    existingAdmin.role = 'ADMIN';
-    await existingAdmin.save();
-    console.log('✅ [MongoDB Seed] Usuario demo actualizado con rol ADMIN.');
+      console.log('✅ [MongoDB Seed] Administrador inicial configurado desde variables de entorno.');
+    }
   }
 }

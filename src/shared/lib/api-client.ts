@@ -1,4 +1,5 @@
 import axios, { AxiosError, AxiosRequestConfig } from 'axios';
+import { clearAllAppCache } from './query-client';
 
 const API_BASE_URL = '/api/v1';
 
@@ -14,20 +15,32 @@ export class ApiError extends Error {
   }
 }
 
+let inMemoryToken: string | null = null;
+let onUnauthorizedHandler: (() => void) | null = null;
+
+export function setInMemoryAuthToken(token: string | null): void {
+  inMemoryToken = token;
+}
+
+export function setOnUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorizedHandler = handler;
+}
+
 export const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
   },
   timeout: 15000,
 });
 
-// Request Interceptor: Attach JWT Bearer Token
+// Request Interceptor: Attach in-memory JWT Bearer Token when available
 axiosInstance.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('finanapp_token');
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (inMemoryToken && config.headers) {
+      config.headers.Authorization = `Bearer ${inMemoryToken}`;
     }
     return config;
   },
@@ -49,10 +62,12 @@ axiosInstance.interceptors.response.use(
             ? rawMessage.message
             : `Error del servidor (${status})`;
 
-      // If token expired or unauthorized on protected route, clean token
-      if (status === 401 && !error.config?.url?.includes('/auth/login')) {
-        localStorage.removeItem('finanapp_token');
-        localStorage.removeItem('finanapp_user');
+      // If token expired or unauthorized on protected route, clean in-memory token & cache
+      const url = error.config?.url || '';
+      if (status === 401 && !url.includes('/auth/login') && !url.includes('/auth/me')) {
+        inMemoryToken = null;
+        clearAllAppCache();
+        onUnauthorizedHandler?.();
       }
 
       return Promise.reject(new ApiError(message, status, data?.details));

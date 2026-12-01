@@ -108,6 +108,8 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
       }
 
       queryClient.invalidateQueries({ queryKey: SAVINGS_KEYS.all });
+      queryClient.invalidateQueries({ queryKey: ['accounts'] });
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
       onClose();
     } catch (err: any) {
       setError(err?.message || 'Error al guardar la meta de ahorro.');

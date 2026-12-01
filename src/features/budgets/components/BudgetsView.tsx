@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Target,
   Plus,
@@ -11,21 +11,46 @@ import {
   RefreshCw,
   Search,
 } from 'lucide-react';
-import { Budget, BudgetSummary, CreateBudgetPayload } from '../types';
-import { budgetService } from '../services/budget.service';
+import { Budget, CreateBudgetPayload } from '../types';
+import {
+  useBudgetsQuery,
+  useBudgetSummaryQuery,
+  useCreateBudgetMutation,
+  useUpdateBudgetMutation,
+  useDeleteBudgetMutation,
+} from '../hooks/useBudgetsQuery';
 import { BudgetCard } from './BudgetCard';
 import { BudgetModal } from './BudgetModal';
 import { BudgetDetailModal } from './BudgetDetailModal';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
 import { KpiCardsSkeleton, BudgetsGridSkeleton } from '../../../shared/components/PageSkeletons';
+import { DSButton, DSModal } from '../../../design-system';
+import { showToast } from '../../../stores/toastStore';
 
 export const BudgetsView: React.FC = () => {
-  const { format, preferredCurrency } = useCurrency();
-  const [budgets, setBudgets] = useState<Budget[]>([]);
-  const [summary, setSummary] = useState<BudgetSummary | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { format } = useCurrency();
+  const {
+    data: budgets = [],
+    isLoading: isLoadingBudgets,
+    isFetching: isFetchingBudgets,
+    refetch: refetchBudgets,
+  } = useBudgetsQuery();
+  const {
+    data: summary = null,
+    isLoading: isLoadingSummary,
+    isFetching: isFetchingSummary,
+    refetch: refetchSummary,
+  } = useBudgetSummaryQuery();
+  const createBudgetMutation = useCreateBudgetMutation();
+  const updateBudgetMutation = useUpdateBudgetMutation();
+  const deleteBudgetMutation = useDeleteBudgetMutation();
+
+  const loading = (isLoadingBudgets && budgets.length === 0) || (isLoadingSummary && !summary);
+  const isRefreshing = isFetchingBudgets || isFetchingSummary;
+
   const [filterTab, setFilterTab] = useState<'ALL' | 'WARNING' | 'EXCEEDED' | 'NORMAL'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   // Modal states
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -33,24 +58,8 @@ export const BudgetsView: React.FC = () => {
   const [detailBudget, setDetailBudget] = useState<Budget | null>(null);
 
   const loadData = async () => {
-    setLoading(true);
-    try {
-      const [budgetsRes, summaryRes] = await Promise.all([
-        budgetService.getBudgets(),
-        budgetService.getSummary(),
-      ]);
-      setBudgets(budgetsRes.data || []);
-      setSummary(summaryRes.data || null);
-    } catch (err) {
-      console.error('Error loading budgets data:', err);
-    } finally {
-      setLoading(false);
-    }
+    await Promise.all([refetchBudgets(), refetchSummary()]);
   };
-
-  useEffect(() => {
-    loadData();
-  }, []);
 
   const handleOpenCreate = () => {
     setEditingBudget(null);
@@ -64,25 +73,25 @@ export const BudgetsView: React.FC = () => {
 
   const handleSaveBudget = async (payload: CreateBudgetPayload) => {
     if (editingBudget) {
-      await budgetService.updateBudget(editingBudget.id, payload);
+      await updateBudgetMutation.mutateAsync({ id: editingBudget.id, payload });
+      showToast({ type: 'success', message: 'Presupuesto actualizado correctamente.' });
     } else {
-      await budgetService.createBudget(payload);
+      await createBudgetMutation.mutateAsync(payload);
+      showToast({ type: 'success', message: 'Presupuesto creado con éxito.' });
     }
-    await loadData();
   };
 
   const handleDeleteBudget = async (id: string) => {
-    const confirmed = window.confirm(
-      '¿Estás seguro de que deseas eliminar este presupuesto? Esta acción no se puede deshacer.'
-    );
-    if (!confirmed) return;
-
     try {
-      await budgetService.deleteBudget(id);
-      await loadData();
-    } catch (err) {
+      await deleteBudgetMutation.mutateAsync(id);
+      setDeleteConfirmId(null);
+      showToast({ type: 'success', message: 'Presupuesto eliminado correctamente.' });
+    } catch (err: any) {
       console.error('Error deleting budget:', err);
-      alert('No se pudo eliminar el presupuesto.');
+      showToast({
+        type: 'error',
+        message: err?.message || 'No se pudo eliminar el presupuesto.',
+      });
     }
   };
 
@@ -127,7 +136,7 @@ export const BudgetsView: React.FC = () => {
             title="Actualizar datos"
             aria-label="Actualizar datos"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading || isRefreshing ? 'animate-spin' : ''}`} />
           </button>
           <button
             type="button"
@@ -343,7 +352,7 @@ export const BudgetsView: React.FC = () => {
               key={b.id}
               budget={b}
               onEdit={handleOpenEdit}
-              onDelete={handleDeleteBudget}
+              onDelete={(id) => setDeleteConfirmId(id)}
               onViewDetails={(budget) => setDetailBudget(budget)}
             />
           ))}
@@ -389,6 +398,40 @@ export const BudgetsView: React.FC = () => {
         onClose={() => setDetailBudget(null)}
         budget={detailBudget}
       />
+
+      {/* Delete Confirmation Dialog */}
+      <DSModal
+        isOpen={Boolean(deleteConfirmId)}
+        onClose={() => setDeleteConfirmId(null)}
+        title="¿Eliminar presupuesto?"
+        subtitle="Esta acción no afecta tus movimientos registrados, solo elimina el límite configurado."
+        footer={
+          <div className="flex gap-2 w-full">
+            <DSButton
+              variant="outline"
+              size="md"
+              className="flex-1 min-h-[48px]"
+              onClick={() => setDeleteConfirmId(null)}
+              disabled={deleteBudgetMutation.isPending}
+            >
+              Cancelar
+            </DSButton>
+            <DSButton
+              variant="danger"
+              size="md"
+              className="flex-1 min-h-[48px]"
+              isLoading={deleteBudgetMutation.isPending}
+              onClick={() => deleteConfirmId && handleDeleteBudget(deleteConfirmId)}
+            >
+              Eliminar Presupuesto
+            </DSButton>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          ¿Estás seguro de que deseas eliminar este presupuesto? Esta acción no se puede deshacer.
+        </p>
+      </DSModal>
     </div>
   );
 };

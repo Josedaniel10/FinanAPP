@@ -120,37 +120,38 @@ export class BudgetService {
   }
 
   async findAll(userId: string): Promise<PopulatedBudget[]> {
-    const budgets = await this.budgetRepo.findByUserId(userId);
-    const categories = await this.catRepo.findAllForUser(userId);
+    const [budgets, categories] = await Promise.all([
+      this.budgetRepo.findByUserId(userId),
+      this.catRepo.findAllForUser(userId),
+    ]);
     const catMap = new Map(categories.map((c) => [c.id, c]));
 
-    const populatedList: PopulatedBudget[] = [];
+    const populatedList: PopulatedBudget[] = await Promise.all(
+      budgets.map(async (b) => {
+        const progress = await this.calculateBudgetProgress(
+          userId,
+          b.categoryId,
+          b.startDate,
+          b.endDate,
+          b.limitAmount
+        );
+        const cat = catMap.get(b.categoryId);
 
-    for (const b of budgets) {
-      const progress = await this.calculateBudgetProgress(
-        userId,
-        b.categoryId,
-        b.startDate,
-        b.endDate,
-        b.limitAmount
-      );
-
-      const cat = catMap.get(b.categoryId);
-
-      populatedList.push({
-        ...b,
-        ...progress,
-        category: cat
-          ? {
-              id: cat.id,
-              name: cat.name,
-              icon: cat.icon,
-              color: cat.color,
-              type: cat.type,
-            }
-          : undefined,
-      });
-    }
+        return {
+          ...b,
+          ...progress,
+          category: cat
+            ? {
+                id: cat.id,
+                name: cat.name,
+                icon: cat.icon,
+                color: cat.color,
+                type: cat.type,
+              }
+            : undefined,
+        };
+      })
+    );
 
     // Sort: EXCEEDED first, then WARNING, then by percentage descending
     populatedList.sort((a, b) => {
@@ -235,7 +236,20 @@ export class BudgetService {
       }
     }
 
-    const updated = await this.budgetRepo.update(id, dto);
+    const effectiveStartDate = dto.startDate ?? existing.startDate;
+    const effectiveEndDate = dto.endDate ?? existing.endDate;
+    if (effectiveStartDate > effectiveEndDate) {
+      throw new AppError(400, 'La fecha de fin no puede ser anterior a la fecha de inicio.');
+    }
+
+    const updated = await this.budgetRepo.update(id, {
+      categoryId: dto.categoryId,
+      name: dto.name,
+      limitAmount: dto.limitAmount,
+      period: dto.period,
+      startDate: dto.startDate,
+      endDate: dto.endDate,
+    });
     if (!updated) {
       throw new AppError(500, 'Error al actualizar el presupuesto.');
     }

@@ -20,10 +20,12 @@ import {
 } from 'lucide-react';
 import { CategoryModal } from '../../categories/components/CategoryModal';
 import { categoryService } from '../../categories/services/category.service';
+import { CATEGORY_KEYS } from '../../categories/hooks/useCategoriesQuery';
 import { CreateCategoryPayload } from '../../categories/types';
 import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
 import { showToast } from '../../../stores/toastStore';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
+import { useQueryClient } from '@tanstack/react-query';
 import { formatMoney } from '../../../shared/constants/currencies';
 import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
 
@@ -51,6 +53,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   onOpenVoiceAI,
 }) => {
   const { preferredCurrency } = useCurrency();
+  const queryClient = useQueryClient();
   const [localCategories, setLocalCategories] = useState<Category[]>(initialCategories);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
   const [type, setType] = useState<TransactionType>(defaultType);
@@ -67,6 +70,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
+  const isEditing = Boolean(initialTransaction && 'id' in initialTransaction && initialTransaction.id);
   const selectedAccount = accounts.find((a) => a.id === accountId);
   const destinationAccount = accounts.find((a) => a.id === destinationAccountId);
   const activeCurrency = selectedAccount?.currency || preferredCurrency;
@@ -89,6 +93,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
     const newCat = res.data;
     setLocalCategories((prev) => [...prev, newCat]);
     setCategoryId(newCat.id);
+    queryClient.invalidateQueries({ queryKey: CATEGORY_KEYS.all });
     if (onCategoryCreated) {
       onCategoryCreated(newCat);
     }
@@ -213,7 +218,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
         onClose={onClose}
         size="xl"
         maxHeight="90"
-        title={initialTransaction ? 'Editar movimiento' : 'Nuevo movimiento'}
+        title={isEditing ? 'Editar movimiento' : 'Nuevo movimiento'}
         subtitle="Registra un ingreso, gasto o transferencia entre tus cuentas"
         footer={
           <div className="flex gap-3">
@@ -235,7 +240,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               onClick={handleSubmit}
               className="flex-1 min-h-[48px]"
             >
-              {initialTransaction ? 'Guardar cambios' : 'Registrar movimiento'}
+              {isEditing ? 'Guardar cambios' : 'Registrar movimiento'}
             </DSButton>
           </div>
         }
@@ -286,7 +291,7 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               </button>
             </div>
 
-            {!initialTransaction && onOpenVoiceAI && (
+            {!isEditing && onOpenVoiceAI && (
               <button
                 type="button"
                 onClick={() => {

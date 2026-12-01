@@ -50,13 +50,15 @@ export class AccountRepository {
   }
 
   async update(id: string, updates: Partial<Account>): Promise<Account | null> {
-    const docUpdates: Record<string, any> = { ...updates, updatedAt: new Date() };
-    delete docUpdates.id;
-    delete docUpdates._id;
-    if (typeof docUpdates.balance === 'number') {
-      docUpdates.balance = Math.round(docUpdates.balance * 100) / 100;
+    const docUpdates: Record<string, any> = { updatedAt: new Date() };
+    if (updates.name !== undefined) docUpdates.name = updates.name.trim();
+    if (updates.type !== undefined) docUpdates.type = updates.type;
+    if (updates.currency !== undefined) docUpdates.currency = updates.currency;
+    if (updates.isDefault !== undefined) docUpdates.isDefault = Boolean(updates.isDefault);
+    if (typeof updates.balance === 'number') {
+      docUpdates.balance = Math.round(updates.balance * 100) / 100;
     }
-    const updated = await AccountModel.findByIdAndUpdate(id, docUpdates, { new: true }).lean();
+    const updated = await AccountModel.findByIdAndUpdate(id, { $set: docUpdates }, { new: true }).lean();
     return updated ? mapDocToAccount(updated) : null;
   }
 

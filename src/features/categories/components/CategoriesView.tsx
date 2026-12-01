@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   Tag,
   Plus,
@@ -6,7 +6,6 @@ import {
   TrendingUp,
   Edit2,
   Trash2,
-  Lock,
   Search,
   RefreshCw,
   AlertCircle,
@@ -14,47 +13,56 @@ import {
   Layers,
   RotateCcw,
   EyeOff,
-  Crown,
   Globe,
 } from 'lucide-react';
-import { Category, CategoryType, CreateCategoryPayload } from '../types';
-import { categoryService } from '../services/category.service';
+import { Category, CreateCategoryPayload } from '../types';
+import {
+  useCategoriesQuery,
+  useExcludedCategoriesQuery,
+  useCreateCategoryMutation,
+  useUpdateCategoryMutation,
+  useDeleteCategoryMutation,
+  useRestoreCategoryMutation,
+} from '../hooks/useCategoriesQuery';
 import { CategoryModal } from './CategoryModal';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { KpiCardsSkeleton, CategoriesGridSkeleton } from '../../../shared/components/PageSkeletons';
+import { DSButton, DSModal } from '../../../design-system';
 
 export const CategoriesView: React.FC = () => {
   const { user } = useAuth();
   const isAdmin = user?.role === 'ADMIN';
 
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [excludedCategories, setExcludedCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    data: categories = [],
+    isLoading: isLoadingCategories,
+    isFetching: isFetchingCategories,
+    refetch: refetchCategories,
+  } = useCategoriesQuery();
+  const {
+    data: excludedCategories = [],
+    isFetching: isFetchingExcluded,
+    refetch: refetchExcluded,
+  } = useExcludedCategoriesQuery();
+
+  const createCategoryMutation = useCreateCategoryMutation();
+  const updateCategoryMutation = useUpdateCategoryMutation();
+  const deleteCategoryMutation = useDeleteCategoryMutation();
+  const restoreCategoryMutation = useRestoreCategoryMutation();
+
+  const loading = isLoadingCategories && categories.length === 0;
+  const isRefreshing = isFetchingCategories || isFetchingExcluded;
+
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'EXPENSE' | 'INCOME' | 'CUSTOM' | 'EXCLUDED'>('ALL');
   const [searchTerm, setSearchTerm] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Category | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const loadCategories = async () => {
-    setLoading(true);
-    try {
-      const [resActive, resExcluded] = await Promise.all([
-        categoryService.getCategories(),
-        categoryService.getExcludedCategories().catch(() => ({ data: [] })),
-      ]);
-      setCategories(resActive.data || []);
-      setExcludedCategories(resExcluded.data || []);
-    } catch (err) {
-      console.error('Error fetching categories:', err);
-    } finally {
-      setLoading(false);
-    }
+    await Promise.all([refetchCategories(), refetchExcluded()]);
   };
-
-  useEffect(() => {
-    loadCategories();
-  }, []);
 
   const handleOpenCreate = () => {
     setEditingCategory(null);
@@ -74,48 +82,36 @@ export const CategoriesView: React.FC = () => {
   };
 
   const handleSave = async (payload: CreateCategoryPayload) => {
-    try {
-      if (editingCategory) {
-        await categoryService.updateCategory(editingCategory.id, payload);
-        setFeedback({
-          type: 'success',
-          message: editingCategory.userId === null && isAdmin
+    if (editingCategory) {
+      await updateCategoryMutation.mutateAsync({ id: editingCategory.id, payload });
+      setFeedback({
+        type: 'success',
+        message:
+          editingCategory.userId === null && isAdmin
             ? `Categoría predeterminada global "${payload.name}" actualizada con éxito.`
             : `Categoría "${payload.name}" actualizada con éxito.`,
-        });
-      } else {
-        await categoryService.createCategory(payload);
-        setFeedback({
-          type: 'success',
-          message: payload.isDefault && isAdmin
+      });
+    } else {
+      await createCategoryMutation.mutateAsync(payload);
+      setFeedback({
+        type: 'success',
+        message:
+          payload.isDefault && isAdmin
             ? `Categoría predeterminada global "${payload.name}" creada para todos los usuarios.`
             : `Categoría "${payload.name}" creada con éxito.`,
-        });
-      }
-      await loadCategories();
-    } catch (err: any) {
-      throw err;
+      });
     }
   };
 
-  const handleDelete = async (category: Category) => {
-    const isSystemDefault = category.userId === null;
-    const confirmMessage = isSystemDefault
-      ? isAdmin
-        ? `¿Estás seguro de que deseas eliminar la categoría predeterminada "${category.name}" globalmente para TODOS los usuarios del sistema?`
-        : `¿Deseas eliminar la categoría predeterminada "${category.name}" de tu lista personal? Podrás restaurarla en cualquier momento desde la pestaña "Ocultas".`
-      : `¿Estás seguro de que deseas eliminar tu categoría personalizada "${category.name}"?`;
-
-    const confirmed = window.confirm(confirmMessage);
-    if (!confirmed) return;
-
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
     try {
-      const res = await categoryService.deleteCategory(category.id);
+      const res = await deleteCategoryMutation.mutateAsync(deleteTarget.id);
       setFeedback({
         type: 'success',
-        message: res.message || `Categoría "${category.name}" eliminada correctamente.`,
+        message: res.message || `Categoría "${deleteTarget.name}" eliminada correctamente.`,
       });
-      await loadCategories();
+      setDeleteTarget(null);
     } catch (err: any) {
       setFeedback({
         type: 'error',
@@ -126,12 +122,12 @@ export const CategoriesView: React.FC = () => {
 
   const handleRestore = async (category: Category) => {
     try {
-      const res = await categoryService.restoreCategory(category.id);
+      const res = await restoreCategoryMutation.mutateAsync(category.id);
       setFeedback({
         type: 'success',
-        message: res.message || `Categoría predeterminada "${category.name}" restaurada en tu cuenta personal.`,
+        message:
+          res.message || `Categoría predeterminada "${category.name}" restaurada en tu cuenta personal.`,
       });
-      await loadCategories();
     } catch (err: any) {
       setFeedback({
         type: 'error',
@@ -193,7 +189,7 @@ export const CategoriesView: React.FC = () => {
             title="Actualizar lista"
             aria-label="Actualizar lista"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading || isRefreshing ? 'animate-spin' : ''}`} />
           </button>
           <button
             type="button"
@@ -443,7 +439,7 @@ export const CategoriesView: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(cat)}
+                        onClick={() => setDeleteTarget(cat)}
                         className="p-2 text-[#687076] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
                         title="Eliminar categoría"
                         aria-label="Eliminar categoría"
@@ -464,7 +460,7 @@ export const CategoriesView: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        onClick={() => handleDelete(cat)}
+                        onClick={() => setDeleteTarget(cat)}
                         className="p-2 text-[#687076] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
                         title="Eliminar categoría global (para todos)"
                         aria-label="Eliminar categoría global"
@@ -475,7 +471,7 @@ export const CategoriesView: React.FC = () => {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => handleDelete(cat)}
+                      onClick={() => setDeleteTarget(cat)}
                       className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#687076] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
                       title="Eliminar categoría de mi lista personal"
                       aria-label="Eliminar categoría de mi lista personal"
@@ -522,6 +518,52 @@ export const CategoriesView: React.FC = () => {
         onSubmit={handleSave}
         initialCategory={editingCategory}
       />
+
+      {/* Delete Confirmation Modal */}
+      <DSModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title={
+          deleteTarget?.userId === null && !isAdmin
+            ? '¿Ocultar categoría predeterminada?'
+            : '¿Eliminar categoría?'
+        }
+        subtitle={
+          deleteTarget?.userId === null && !isAdmin
+            ? 'Podrás restaurarla en cualquier momento desde la pestaña "Ocultas".'
+            : 'Esta acción no se puede deshacer.'
+        }
+        footer={
+          <div className="flex gap-2 w-full">
+            <DSButton
+              variant="outline"
+              size="md"
+              className="flex-1 min-h-[48px]"
+              onClick={() => setDeleteTarget(null)}
+              disabled={deleteCategoryMutation.isPending}
+            >
+              Cancelar
+            </DSButton>
+            <DSButton
+              variant="danger"
+              size="md"
+              className="flex-1 min-h-[48px]"
+              isLoading={deleteCategoryMutation.isPending}
+              onClick={handleConfirmDelete}
+            >
+              {deleteTarget?.userId === null && !isAdmin ? 'Ocultar categoría' : 'Eliminar'}
+            </DSButton>
+          </div>
+        }
+      >
+        <p className="text-sm text-slate-600">
+          {deleteTarget?.userId === null
+            ? isAdmin
+              ? `¿Estás seguro de que deseas eliminar la categoría predeterminada "${deleteTarget?.name}" globalmente para TODOS los usuarios del sistema?`
+              : `¿Deseas eliminar la categoría predeterminada "${deleteTarget?.name}" de tu lista personal?`
+            : `¿Estás seguro de que deseas eliminar tu categoría personalizada "${deleteTarget?.name}"?`}
+        </p>
+      </DSModal>
     </div>
   );
 };

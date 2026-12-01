@@ -6,10 +6,11 @@ export const ACCOUNT_KEYS = {
   list: () => ['accounts', 'list'] as const,
 };
 
-export function useAccountsQuery() {
+export function useAccountsQuery(enabled = true) {
   return useQuery({
     queryKey: ACCOUNT_KEYS.list(),
     queryFn: () => accountService.getAll(),
+    enabled,
   });
 }
 
@@ -20,6 +21,22 @@ export function useCreateAccountMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ACCOUNT_KEYS.all });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      queryClient.invalidateQueries({ queryKey: ['savings'] });
+    },
+  });
+}
+
+export function useUpdateAccountMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, dto }: { id: string; dto: Partial<CreateAccountDto> }) =>
+      accountService.update(id, dto),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ACCOUNT_KEYS.all });
+      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      queryClient.invalidateQueries({ queryKey: ['savings'] });
     },
   });
 }
@@ -31,6 +48,8 @@ export function useDeleteAccountMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ACCOUNT_KEYS.all });
       queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      queryClient.invalidateQueries({ queryKey: ['budgets'] });
+      queryClient.invalidateQueries({ queryKey: ['savings'] });
     },
   });
 }

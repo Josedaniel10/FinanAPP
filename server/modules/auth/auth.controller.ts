@@ -1,7 +1,40 @@
 import { Request, Response, NextFunction } from 'express';
 import { authService, AuthService } from './auth.service.js';
 import { RegisterDto, LoginDto } from './auth.schema.js';
-import { AuthenticatedRequest } from '../../middlewares/auth.middleware.js';
+import { AUTH_COOKIE_NAME, AuthenticatedRequest } from '../../middlewares/auth.middleware.js';
+import { env } from '../../config/env.js';
+
+function isHttpsRequest(req: Request): boolean {
+  return (
+    req.secure ||
+    req.headers['x-forwarded-proto'] === 'https' ||
+    env.NODE_ENV === 'production'
+  );
+}
+
+function setSessionCookie(req: Request, res: Response, token: string): void {
+  const isSecure = isHttpsRequest(req);
+  const attrs = [
+    `${AUTH_COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'HttpOnly',
+    'Path=/',
+    'Max-Age=604800',
+    isSecure ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax',
+  ];
+  res.setHeader('Set-Cookie', attrs.join('; '));
+}
+
+function clearSessionCookie(req: Request, res: Response): void {
+  const isSecure = isHttpsRequest(req);
+  const attrs = [
+    `${AUTH_COOKIE_NAME}=`,
+    'HttpOnly',
+    'Path=/',
+    'Max-Age=0',
+    isSecure ? 'SameSite=None; Secure; Partitioned' : 'SameSite=Lax',
+  ];
+  res.setHeader('Set-Cookie', attrs.join('; '));
+}
 
 export class AuthController {
   constructor(private readonly service: AuthService = authService) {}
@@ -9,6 +42,7 @@ export class AuthController {
   register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const result = await this.service.register(req.body as RegisterDto);
+      setSessionCookie(req, res, result.token);
       res.status(201).json({
         data: result,
         message: 'Usuario registrado exitosamente',
@@ -21,6 +55,7 @@ export class AuthController {
   login = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const result = await this.service.login(req.body as LoginDto);
+      setSessionCookie(req, res, result.token);
       res.status(200).json({
         data: result,
         message: 'Sesión iniciada correctamente',
@@ -28,6 +63,13 @@ export class AuthController {
     } catch (error) {
       next(error);
     }
+  };
+
+  logout = async (req: Request, res: Response): Promise<void> => {
+    clearSessionCookie(req, res);
+    res.status(200).json({
+      message: 'Sesión cerrada correctamente',
+    });
   };
 
   me = async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {

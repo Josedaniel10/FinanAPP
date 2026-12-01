@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { ListOrdered, AlertTriangle, AlertOctagon, CheckCircle2 } from 'lucide-react';
-import { Budget, BudgetWithTransactions } from '../types';
-import { budgetService } from '../services/budget.service';
+import { Budget } from '../types';
+import { useBudgetDetailQuery } from '../hooks/useBudgetsQuery';
 import { DSBottomSheet, DSButton } from '../../../design-system';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
 
@@ -17,21 +17,10 @@ export const BudgetDetailModal: React.FC<BudgetDetailModalProps> = ({
   onClose,
 }) => {
   const { format } = useCurrency();
-  const [detail, setDetail] = useState<BudgetWithTransactions | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    if (isOpen && budget) {
-      setLoading(true);
-      budgetService
-        .getBudgetById(budget.id)
-        .then((res) => setDetail(res.data))
-        .catch((err) => console.error('Error fetching budget detail:', err))
-        .finally(() => setLoading(false));
-    } else {
-      setDetail(null);
-    }
-  }, [isOpen, budget]);
+  const { data: detail = null, isLoading: loading } = useBudgetDetailQuery(
+    budget?.id ?? null,
+    isOpen
+  );
 
   if (!isOpen || !budget) return null;
 

@@ -1,21 +1,26 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useMemo, lazy, Suspense } from 'react';
 import {
   Transaction,
   TransactionType,
-  Category,
   Account,
   TransactionFilterParams,
   CreateTransactionPayload,
 } from '../types';
-import { transactionService } from '../services/transaction.service';
+import {
+  useTransactionsQuery,
+  useCreateTransactionMutation,
+  useUpdateTransactionMutation,
+  useDeleteTransactionMutation,
+} from '../hooks/useTransactionsQuery';
+import { useCategoriesQuery } from '../../categories/hooks/useCategoriesQuery';
+import { useAccountsQuery } from '../../accounts/hooks/useAccountsQuery';
 import { TransactionFiltersBar } from './TransactionFiltersBar';
 import { TransactionDetailModal } from './TransactionDetailModal';
 import { TransactionModal } from './TransactionModal';
-import { VoiceTransactionModal } from './VoiceTransactionModal';
 import {
-  History,
   TrendingUp,
   TrendingDown,
+  ArrowLeftRight,
   Calendar,
   CreditCard,
   PlusCircle,
@@ -32,19 +37,29 @@ import {
 import { useCurrency } from '../../../shared/hooks/useCurrency';
 import { KpiCardsSkeleton, HistoryListSkeleton } from '../../../shared/components/PageSkeletons';
 
+const VoiceTransactionModal = lazy(() =>
+  import('./VoiceTransactionModal').then((m) => ({
+    default: m.VoiceTransactionModal,
+  }))
+);
+
 interface FinancialHistoryViewProps {
   onNavigateToDashboard?: () => void;
 }
 
 export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
   const { format, preferredCurrency } = useCurrency();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
   // Filters state
   const [filters, setFilters] = useState<TransactionFilterParams>({});
+
+  const { data: transactions = [], isLoading } = useTransactionsQuery(filters);
+  const { data: categories = [] } = useCategoriesQuery();
+  const { data: accountsData = [] } = useAccountsQuery();
+  const accounts = accountsData as unknown as Account[];
+
+  const createTxMutation = useCreateTransactionMutation();
+  const updateTxMutation = useUpdateTransactionMutation();
+  const deleteTxMutation = useDeleteTransactionMutation();
 
   // Modals state
   const [detailTx, setDetailTx] = useState<Transaction | null>(null);
@@ -57,42 +72,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
 
   // Deletion state
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
-  const [isDeleting, setIsDeleting] = useState<boolean>(false);
-
-  // Load static catalog (categories, accounts)
-  const loadCatalogs = useCallback(async () => {
-    try {
-      const [catsRes, accsRes] = await Promise.all([
-        transactionService.getCategories(),
-        transactionService.getAccounts(),
-      ]);
-      setCategories(catsRes.data);
-      setAccounts(accsRes.data);
-    } catch (err) {
-      console.error('Error al cargar catálogos:', err);
-    }
-  }, []);
-
-  // Fetch transactions with applied filters
-  const fetchTransactions = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const res = await transactionService.getTransactions(filters);
-      setTransactions(res.data);
-    } catch (err) {
-      console.error('Error al consultar movimientos:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [filters]);
-
-  useEffect(() => {
-    loadCatalogs();
-  }, [loadCatalogs]);
-
-  useEffect(() => {
-    fetchTransactions();
-  }, [fetchTransactions]);
+  const isDeleting = deleteTxMutation.isPending;
 
   // Action handlers
   const handleOpenDetail = (tx: Transaction) => {
@@ -117,27 +97,22 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
     editId?: string
   ) => {
     if (editId) {
-      await transactionService.updateTransaction(editId, payload);
+      await updateTxMutation.mutateAsync({ id: editId, dto: payload });
     } else {
-      await transactionService.createTransaction(payload);
+      await createTxMutation.mutateAsync(payload);
     }
-    await Promise.all([fetchTransactions(), loadCatalogs()]);
   };
 
   const handleDeleteTransaction = async (id: string) => {
-    setIsDeleting(true);
     try {
-      await transactionService.deleteTransaction(id);
+      await deleteTxMutation.mutateAsync(id);
       setDeleteConfirmId(null);
       if (detailTx?.id === id) {
         setIsDetailOpen(false);
         setDetailTx(null);
       }
-      await Promise.all([fetchTransactions(), loadCatalogs()]);
     } catch (err) {
       console.error('Error al eliminar movimiento:', err);
-    } finally {
-      setIsDeleting(false);
     }
   };
 
@@ -152,7 +127,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
     for (const t of transactions) {
       if (t.type === 'INCOME') {
         incomeSum += t.amount;
-      } else {
+      } else if (t.type === 'EXPENSE') {
         expenseSum += t.amount;
       }
     }
@@ -475,6 +450,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                 <tbody className="divide-y divide-[#F3F5F4]">
                   {transactions.map((tx) => {
                     const isIncome = tx.type === 'INCOME';
+                    const isTransfer = tx.type === 'TRANSFER';
                     const pmLabel = formatPaymentMethod(tx.paymentMethod);
                     const recLabel = formatRecurrence(tx.recurrence);
 
@@ -497,12 +473,16 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                           <div className="flex items-center gap-1.5">
                             <div
                               className={`w-6 h-6 rounded-lg flex items-center justify-center ${
-                                isIncome
+                                isTransfer
+                                  ? 'bg-sky-50 text-sky-600'
+                                  : isIncome
                                   ? 'bg-[#ECFCCB] text-[#3F6212]'
                                   : 'bg-rose-50 text-rose-600'
                               }`}
                             >
-                              {isIncome ? (
+                              {isTransfer ? (
+                                <ArrowLeftRight className="w-3.5 h-3.5" />
+                              ) : isIncome ? (
                                 <TrendingUp className="w-3.5 h-3.5" />
                               ) : (
                                 <TrendingDown className="w-3.5 h-3.5" />
@@ -510,10 +490,14 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                             </div>
                             <span
                               className={`font-semibold ${
-                                isIncome ? 'text-[#3F6212]' : 'text-rose-600'
+                                isTransfer
+                                  ? 'text-sky-700'
+                                  : isIncome
+                                  ? 'text-[#3F6212]'
+                                  : 'text-rose-600'
                               }`}
                             >
-                              {isIncome ? 'Ingreso' : 'Gasto'}
+                              {isTransfer ? 'Transferencia' : isIncome ? 'Ingreso' : 'Gasto'}
                             </span>
                           </div>
                         </td>
@@ -575,10 +559,14 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                         <td className="py-3.5 px-4 whitespace-nowrap text-right">
                           <span
                             className={`text-sm font-bold tabular-nums ${
-                              isIncome ? 'text-[#16A34A]' : 'text-rose-600'
+                              isTransfer
+                                ? 'text-sky-600'
+                                : isIncome
+                                ? 'text-[#16A34A]'
+                                : 'text-rose-600'
                             }`}
                           >
-                            {isIncome ? '+' : '-'}{format(tx.amount, tx.account?.currency || preferredCurrency)}
+                            {isIncome ? '+' : isTransfer ? '⇄ ' : '-'}{format(tx.amount, tx.account?.currency || preferredCurrency)}
                           </span>
                           <span className="text-[10px] text-[#9BA1A6] block font-medium">
                             {tx.account?.currency || preferredCurrency}
@@ -651,23 +639,26 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
           setIsModalOpen(false);
           setIsVoiceModalOpen(true);
         }}
-        onCategoryCreated={(newCat) => setCategories((prev) => [...prev, newCat])}
       />
 
       {/* Modal de Voz IA */}
-      <VoiceTransactionModal
-        isOpen={isVoiceModalOpen}
-        onClose={() => setIsVoiceModalOpen(false)}
-        categories={categories}
-        accounts={accounts}
-        onSaveTransaction={async (payload) => {
-          await handleSaveTransaction(payload);
-        }}
-        onOpenFullForm={(prefilled) => {
-          setEditTx(prefilled as any);
-          setIsModalOpen(true);
-        }}
-      />
+      {isVoiceModalOpen && (
+        <Suspense fallback={null}>
+          <VoiceTransactionModal
+            isOpen={isVoiceModalOpen}
+            onClose={() => setIsVoiceModalOpen(false)}
+            categories={categories}
+            accounts={accounts}
+            onSaveTransaction={async (payload) => {
+              await handleSaveTransaction(payload);
+            }}
+            onOpenFullForm={(prefilled) => {
+              setEditTx(prefilled as any);
+              setIsModalOpen(true);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

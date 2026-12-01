@@ -1,17 +1,21 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useMemo } from 'react';
 import { motion } from 'motion/react';
 import { useAuth } from '../../auth/hooks/useAuth';
-import { transactionService } from '../../transactions/services/transaction.service';
+import {
+  useFinancialSummaryQuery,
+  useTransactionsQuery,
+  useCreateTransactionMutation,
+  useUpdateTransactionMutation,
+} from '../../transactions/hooks/useTransactionsQuery';
+import { useAccountsQuery } from '../../accounts/hooks/useAccountsQuery';
+import { useCategoriesQuery } from '../../categories/hooks/useCategoriesQuery';
+import { useBudgetsQuery } from '../../budgets/hooks/useBudgetsQuery';
 import {
   Transaction,
-  FinancialSummary,
-  Category,
   Account,
   TransactionType,
   CreateTransactionPayload,
 } from '../../transactions/types';
-import { Budget } from '../../budgets/types';
-import { budgetService } from '../../budgets/services/budget.service';
 import { TransactionModal } from '../../transactions/components/TransactionModal';
 import { TransactionDetailModal } from '../../transactions/components/TransactionDetailModal';
 import { TransferModal } from '../../accounts/components/TransferModal';
@@ -59,12 +63,19 @@ export const WelcomeDashboard: React.FC<WelcomeDashboardProps> = ({
   const { user } = useAuth();
   const { format } = useCurrency();
 
-  const [summary, setSummary] = useState<FinancialSummary | null>(null);
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [accounts, setAccounts] = useState<Account[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [budgets, setBudgets] = useState<Budget[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const { data: summary = null, isLoading: isLoadingSummary } = useFinancialSummaryQuery();
+  const { data: transactions = [], isLoading: isLoadingTransactions } = useTransactionsQuery();
+  const { data: accountsData = [], isLoading: isLoadingAccounts } = useAccountsQuery();
+  const { data: categories = [] } = useCategoriesQuery();
+  const { data: budgets = [] } = useBudgetsQuery();
+  const createTxMutation = useCreateTransactionMutation();
+  const updateTxMutation = useUpdateTransactionMutation();
+
+  const accounts = accountsData as unknown as Account[];
+  const isLoading =
+    (isLoadingSummary && !summary) ||
+    (isLoadingTransactions && transactions.length === 0) ||
+    (isLoadingAccounts && accounts.length === 0);
 
   // Dashboard interactive states
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -82,32 +93,6 @@ export const WelcomeDashboard: React.FC<WelcomeDashboardProps> = ({
   const [detailTx, setDetailTx] = useState<Transaction | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState<boolean>(false);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState<boolean>(false);
-
-  const loadData = useCallback(async () => {
-    try {
-      const [sumRes, txsRes, accsRes, catsRes, bgtRes] = await Promise.all([
-        transactionService.getSummary(),
-        transactionService.getTransactions(),
-        transactionService.getAccounts(),
-        transactionService.getCategories(),
-        budgetService.getBudgets().catch(() => ({ data: [] })),
-      ]);
-
-      setSummary(sumRes.data);
-      setTransactions(txsRes.data);
-      setAccounts(accsRes.data);
-      setCategories(catsRes.data);
-      setBudgets(bgtRes.data || []);
-    } catch (err) {
-      console.error('Error al cargar datos financieros:', err);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    loadData();
-  }, [loadData]);
 
   const handleOpenExpenseModal = () => {
     setEditingTx(null);
@@ -137,11 +122,10 @@ export const WelcomeDashboard: React.FC<WelcomeDashboardProps> = ({
     editId?: string
   ) => {
     if (editId) {
-      await transactionService.updateTransaction(editId, payload);
+      await updateTxMutation.mutateAsync({ id: editId, dto: payload });
     } else {
-      await transactionService.createTransaction(payload);
+      await createTxMutation.mutateAsync(payload);
     }
-    await loadData();
   };
 
   const currentBalance = summary?.currentBalance ?? 0;
@@ -904,10 +888,7 @@ export const WelcomeDashboard: React.FC<WelcomeDashboardProps> = ({
       {/* Transfer Modal */}
       <TransferModal
         isOpen={isTransferModalOpen}
-        onClose={() => {
-          setIsTransferModalOpen(false);
-          loadData();
-        }}
+        onClose={() => setIsTransferModalOpen(false)}
         accounts={accounts as any}
       />
 
@@ -934,7 +915,6 @@ export const WelcomeDashboard: React.FC<WelcomeDashboardProps> = ({
         accounts={accounts}
         initialTransaction={editingTx}
         defaultType={modalType}
-        onCategoryCreated={(newCat) => setCategories((prev) => [...prev, newCat])}
       />
     </>
   );

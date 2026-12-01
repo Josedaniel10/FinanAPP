@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import {
   useAccountsQuery,
   useCreateAccountMutation,
+  useUpdateAccountMutation,
   useDeleteAccountMutation,
 } from '../hooks/useAccountsQuery';
-import { Account, AccountType, CreateAccountDto, accountService } from '../services/account.service';
+import { Account, AccountType, CreateAccountDto } from '../services/account.service';
 import { AccountModal, ACCOUNT_TYPE_LABELS } from './AccountModal';
 import { TransferModal } from './TransferModal';
 import {
@@ -24,16 +25,14 @@ import {
 } from 'lucide-react';
 import { DSButton, DSChip, DSCard, DSModal, DSAlert } from '../../../design-system';
 import { showToast } from '../../../stores/toastStore';
-import { useQueryClient } from '@tanstack/react-query';
-import { ACCOUNT_KEYS } from '../hooks/useAccountsQuery';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
 import { KpiCardsSkeleton, AccountsGridSkeleton } from '../../../shared/components/PageSkeletons';
 
 export const AccountsView: React.FC = () => {
-  const { format, preferredCurrency } = useCurrency();
-  const queryClient = useQueryClient();
+  const { format } = useCurrency();
   const { data: accounts = [], isLoading } = useAccountsQuery();
   const createAccountMutation = useCreateAccountMutation();
+  const updateAccountMutation = useUpdateAccountMutation();
   const deleteAccountMutation = useDeleteAccountMutation();
 
   // Modals state
@@ -60,8 +59,7 @@ export const AccountsView: React.FC = () => {
 
   const handleSaveAccount = async (dto: CreateAccountDto, accountId?: string) => {
     if (accountId) {
-      await accountService.update(accountId, dto);
-      queryClient.invalidateQueries({ queryKey: ACCOUNT_KEYS.all });
+      await updateAccountMutation.mutateAsync({ id: accountId, dto });
     } else {
       await createAccountMutation.mutateAsync(dto);
     }
@@ -80,8 +78,7 @@ export const AccountsView: React.FC = () => {
   const handleSetDefault = async (account: Account) => {
     if (account.isDefault) return;
     try {
-      await accountService.update(account.id, { isDefault: true });
-      queryClient.invalidateQueries({ queryKey: ACCOUNT_KEYS.all });
+      await updateAccountMutation.mutateAsync({ id: account.id, dto: { isDefault: true } });
       showToast({
         type: 'success',
         message: `"${account.name}" designada como cuenta predeterminada.`,

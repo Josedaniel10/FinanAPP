@@ -1,13 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Account } from '../services/account.service';
 import { transactionService } from '../../transactions/services/transaction.service';
-import { categoryService } from '../../categories/services/category.service';
+import { useCategoriesQuery } from '../../categories/hooks/useCategoriesQuery';
 import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
 import { ArrowLeftRight, Calendar, FileText } from 'lucide-react';
 import { showToast } from '../../../stores/toastStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { ACCOUNT_KEYS } from '../hooks/useAccountsQuery';
 import { TRANSACTION_KEYS } from '../../transactions/hooks/useTransactionsQuery';
+import { BUDGET_KEYS } from '../../budgets/hooks/useBudgetsQuery';
 import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
 import { formatMoney } from '../../../shared/constants/currencies';
 
@@ -33,7 +34,15 @@ export const TransferModal: React.FC<TransferModalProps> = ({
   const [notes, setNotes] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [transferCategoryId, setTransferCategoryId] = useState<string>('');
+  const { data: categories = [] } = useCategoriesQuery(isOpen);
+
+  const transferCategoryId = useMemo(() => {
+    const transferCat =
+      categories.find(
+        (c) => c.name.toLowerCase().includes('transfer') || (c.type as string) === 'TRANSFER'
+      ) || categories[0];
+    return transferCat?.id || '';
+  }, [categories]);
 
   const originAccount = accounts.find((a) => a.id === originId) || null;
   const destinationAccount = accounts.find((a) => a.id === destinationId) || null;
@@ -41,20 +50,6 @@ export const TransferModal: React.FC<TransferModalProps> = ({
     originAccount &&
     destinationAccount &&
     originAccount.currency !== destinationAccount.currency;
-
-  useEffect(() => {
-    categoryService
-      .getCategories()
-      .then((res) => {
-        const cats = res.data;
-        const transferCat =
-          cats.find(
-            (c) => c.name.toLowerCase().includes('transfer') || (c.type as string) === 'TRANSFER'
-          ) || cats[0];
-        if (transferCat) setTransferCategoryId(transferCat.id);
-      })
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     if (isOpen) {
@@ -143,6 +138,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
 
       queryClient.invalidateQueries({ queryKey: ACCOUNT_KEYS.all });
       queryClient.invalidateQueries({ queryKey: TRANSACTION_KEYS.all });
+      queryClient.invalidateQueries({ queryKey: BUDGET_KEYS.all });
 
       showToast({
         type: 'success',

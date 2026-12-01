@@ -4,6 +4,7 @@ import { env } from '../../config/env.js';
 import { AppError } from '../../errors/app-error.js';
 import { accountRepository } from '../accounts/account.repository.js';
 import { authRepository, AuthRepository } from './auth.repository.js';
+import { UserModel } from './user.model.js';
 import { RegisterDto, LoginDto } from './auth.schema.js';
 import { AuthSessionResponse, UserWithoutPassword, User } from './auth.types.js';
 
@@ -11,7 +12,7 @@ export class AuthService {
   constructor(private readonly repository: AuthRepository = authRepository) {}
 
   private generateToken(userId: string, email: string, role: string): string {
-    const secret = env.JWT_SECRET || 'finanapp_super_secret_jwt_key_2026_scrum';
+    const secret = env.JWT_SECRET;
     // 7 days in numeric seconds (60 * 60 * 24 * 7)
     const expiresInSeconds = 604800;
 
@@ -32,11 +33,15 @@ export class AuthService {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(dto.password, salt);
 
+    // First-run setup: grant ADMIN only if zero admins exist in the database
+    const existingAdminCount = await UserModel.countDocuments({ role: 'ADMIN' });
+    const assignedRole = existingAdminCount === 0 ? 'ADMIN' : 'USER';
+
     const user = await this.repository.create({
       name: dto.name,
       email: dto.email,
       passwordHash,
-      role: 'USER',
+      role: assignedRole,
       preferredCurrency: 'USD',
       hasCompletedOnboarding: false,
     });

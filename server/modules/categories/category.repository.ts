@@ -44,10 +44,11 @@ export class CategoryRepository {
     type: CategoryType,
     excludeId?: string
   ): Promise<Category | null> {
+    const escapedName = name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const filter: Record<string, any> = {
       $or: [{ userId: null }, { userId }],
       type,
-      name: { $regex: new RegExp(`^${name.trim()}$`, 'i') },
+      name: { $regex: new RegExp(`^${escapedName}$`, 'i') },
     };
 
     if (excludeId) {

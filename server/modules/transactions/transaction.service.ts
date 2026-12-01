@@ -88,10 +88,10 @@ export class TransactionService {
       throw new AppError(400, 'El monto del movimiento debe ser mayor que 0.');
     }
 
-    // Verify category exists
+    // Verify category exists and is accessible to this user
     const category = await this.catRepo.findById(dto.categoryId);
-    if (!category) {
-      throw new AppError(404, 'La categoría seleccionada no existe.');
+    if (!category || (category.userId !== null && category.userId !== userId)) {
+      throw new AppError(404, 'La categoría seleccionada no existe o no te pertenece.');
     }
 
     let destinationAccount: any = null;
@@ -170,38 +170,11 @@ export class TransactionService {
     userId: string,
     filters?: TransactionFilterDto
   ): Promise<PopulatedTransaction[]> {
-    let txs = await this.txRepo.findByUserId(userId);
-
-    if (filters) {
-      if (filters.type) {
-        txs = txs.filter((t) => t.type === filters.type);
-      }
-      if (filters.categoryId) {
-        txs = txs.filter((t) => t.categoryId === filters.categoryId);
-      }
-      if (filters.accountId) {
-        txs = txs.filter((t) => t.accountId === filters.accountId || t.destinationAccountId === filters.accountId);
-      }
-      if (filters.startDate) {
-        txs = txs.filter((t) => t.date >= filters.startDate!);
-      }
-      if (filters.endDate) {
-        txs = txs.filter((t) => t.date <= filters.endDate!);
-      }
-      if (filters.search) {
-        const term = filters.search.toLowerCase();
-        txs = txs.filter(
-          (t) =>
-            t.description.toLowerCase().includes(term) ||
-            (t.notes && t.notes.toLowerCase().includes(term))
-        );
-      }
-    }
-
-    txs.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt));
-
-    const categories = await this.catRepo.findAllForUser(userId);
-    const accounts = await this.accRepo.findByUserId(userId);
+    const [txs, categories, accounts] = await Promise.all([
+      this.txRepo.findByUserIdWithFilters(userId, filters),
+      this.catRepo.findAllForUser(userId),
+      this.accRepo.findByUserId(userId),
+    ]);
 
     const catMap = new Map(categories.map((c) => [c.id, c]));
     const accMap = new Map(accounts.map((a) => [a.id, a]));
@@ -295,8 +268,47 @@ export class TransactionService {
     const newAmount = dto.amount !== undefined ? dto.amount : existing.amount;
     const newType = dto.type !== undefined ? dto.type : existing.type;
     const targetAccountId = dto.accountId !== undefined ? dto.accountId : existing.accountId;
-    const targetDestAccountId = dto.destinationAccountId !== undefined ? dto.destinationAccountId : existing.destinationAccountId;
-    const targetDestAmount = dto.destinationAmount !== undefined ? dto.destinationAmount : existing.destinationAmount;
+    const targetDestAccountId =
+      newType === 'TRANSFER'
+        ? dto.destinationAccountId !== undefined
+          ? dto.destinationAccountId
+          : existing.destinationAccountId
+        : undefined;
+    const targetDestAmount =
+      newType === 'TRANSFER'
+        ? dto.destinationAmount !== undefined
+          ? dto.destinationAmount
+          : existing.destinationAmount
+        : undefined;
+
+    if (newAmount <= 0) {
+      throw new AppError(400, 'El monto del movimiento debe ser mayor que 0.');
+    }
+
+    // Validate ownership of target origin account BEFORE reverting/mutating balances
+    const targetAccount = await this.accRepo.findById(targetAccountId);
+    if (!targetAccount || targetAccount.userId !== userId) {
+      throw new AppError(404, 'La cuenta de origen seleccionada no existe o no te pertenece.');
+    }
+
+    // Validate ownership of destination account if transfer
+    if (newType === 'TRANSFER') {
+      if (!targetDestAccountId || targetDestAccountId === targetAccountId) {
+        throw new AppError(400, 'Cuenta de destino inválida para la transferencia.');
+      }
+      const destAccount = await this.accRepo.findById(targetDestAccountId);
+      if (!destAccount || destAccount.userId !== userId) {
+        throw new AppError(404, 'La cuenta de destino seleccionada no existe o no te pertenece.');
+      }
+    }
+
+    // Validate category ownership if updated
+    if (dto.categoryId !== undefined) {
+      const category = await this.catRepo.findById(dto.categoryId);
+      if (!category || (category.userId !== null && category.userId !== userId)) {
+        throw new AppError(404, 'La categoría seleccionada no existe o no te pertenece.');
+      }
+    }
 
     // 1. Revert existing impact
     if (existing.type === 'TRANSFER') {
@@ -312,19 +324,21 @@ export class TransactionService {
 
     // 2. Apply new impact
     if (newType === 'TRANSFER') {
-      if (!targetDestAccountId || targetDestAccountId === targetAccountId) {
-        throw new AppError(400, 'Cuenta de destino inválida para la transferencia.');
-      }
       await this.accRepo.updateBalance(targetAccountId, -newAmount);
-      await this.accRepo.updateBalance(targetDestAccountId, targetDestAmount ?? newAmount);
+      await this.accRepo.updateBalance(targetDestAccountId!, targetDestAmount ?? newAmount);
     } else {
       const applyDelta = newType === 'INCOME' ? +newAmount : -newAmount;
       await this.accRepo.updateBalance(targetAccountId, applyDelta);
     }
 
-    // 3. Persist update
-    const updated = await this.txRepo.update(id, {
-      ...dto,
+    // 3. Persist update with explicit fields
+    await this.txRepo.update(id, {
+      categoryId: dto.categoryId,
+      description: dto.description,
+      date: dto.date,
+      recurrence: dto.recurrence,
+      paymentMethod: dto.paymentMethod,
+      notes: dto.notes,
       amount: newAmount,
       type: newType,
       accountId: targetAccountId,

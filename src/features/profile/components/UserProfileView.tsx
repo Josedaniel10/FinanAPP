@@ -26,6 +26,7 @@ import { showToast } from '../../../stores/toastStore';
 import { useUIStore } from '../../../stores/uiStore';
 import { POPULAR_CURRENCIES, getCurrencyInfo } from '../../../shared/constants/currencies';
 import { useQueryClient } from '@tanstack/react-query';
+import { invalidateFinancialCache } from '../../../shared/lib/query-client';
 import { Coins } from 'lucide-react';
 
 export const UserProfileView: React.FC = () => {
@@ -59,10 +60,7 @@ export const UserProfileView: React.FC = () => {
       } else {
         await refreshUser();
       }
-      queryClient.invalidateQueries({ queryKey: ['accounts'] });
-      queryClient.invalidateQueries({ queryKey: ['financial-analytics'] });
-      queryClient.invalidateQueries({ queryKey: ['budgets'] });
-      queryClient.invalidateQueries({ queryKey: ['transactions'] });
+      invalidateFinancialCache(queryClient);
       showToast({
         type: 'success',
         message: `Moneda principal actualizada exitosamente a ${preferredCurrency}.`,

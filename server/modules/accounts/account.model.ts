@@ -1,7 +1,7 @@
 import { Schema, model, Document, Model } from 'mongoose';
 import { randomUUID } from 'crypto';
 
-export type AccountType = 'CASH' | 'BANK' | 'SAVINGS' | 'CREDIT' | 'OTHER';
+export type AccountType = 'CASH' | 'BANK' | 'SAVINGS' | 'CREDIT' | 'INVESTMENT' | 'OTHER';
 
 export interface Account {
   id: string;
@@ -37,7 +37,7 @@ const accountSchema = new Schema<AccountDocument>(
     },
     type: {
       type: String,
-      enum: ['CASH', 'BANK', 'SAVINGS', 'CREDIT', 'OTHER'],
+      enum: ['CASH', 'BANK', 'SAVINGS', 'CREDIT', 'INVESTMENT', 'OTHER'],
       default: 'CASH',
     },
     balance: {
