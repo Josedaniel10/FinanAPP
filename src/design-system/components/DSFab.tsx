@@ -21,10 +21,10 @@ export const DSFab: React.FC<DSFabProps> = ({
       type="button"
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`fixed bottom-20 right-4 z-40 h-14 min-w-[56px] px-4 rounded-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white shadow-lg shadow-emerald-700/30 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/40 select-none ${className}`}
+      className={`fixed bottom-20 right-4 z-40 h-14 min-w-[56px] px-4 rounded-full bg-[#A3F732] hover:bg-[#92E81E] active:bg-[#84D814] text-[#0F1705] shadow-lg shadow-[#11181C]/15 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#A3F732]/50 select-none ${className}`}
     >
       <span className="shrink-0">{icon}</span>
-      {label && <span className="text-sm font-semibold pr-1">{label}</span>}
+      {label && <span className="text-sm font-bold pr-1">{label}</span>}
     </button>
   );
 };

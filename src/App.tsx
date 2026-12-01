@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'motion/react';
 import { AuthProvider } from './features/auth/context/AuthContext';
 import { useAuth } from './features/auth/hooks/useAuth';
 import { useAuthStore } from './stores/authStore';
@@ -19,6 +19,7 @@ import { ReportsView } from './features/reports/components/ReportsView';
 import { AdminUsersView } from './features/admin/components/AdminUsersView';
 import { UserProfileView } from './features/profile/components/UserProfileView';
 import { OnboardingModal } from './features/onboarding/components/OnboardingModal';
+import { AppShellSkeleton } from './shared/components/PageSkeletons';
 import { DSFab, DSToastContainer } from './design-system';
 import { TransactionModal } from './features/transactions/components/TransactionModal';
 import { VoiceTransactionModal } from './features/transactions/components/VoiceTransactionModal';
@@ -38,12 +39,18 @@ const MainAppContent: React.FC = () => {
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [prefilledVoiceTx, setPrefilledVoiceTx] = useState<Partial<CreateTransactionPayload> | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
+  const mainRef = useRef<HTMLElement>(null);
   const { data: accounts = [] } = useAccountsQuery();
   const createTxMutation = useCreateTransactionMutation();
 
   useEffect(() => {
     useAuthStore.getState().initialize();
   }, []);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
+  }, [activeTab]);
 
   useEffect(() => {
     if (user) {
@@ -54,80 +61,59 @@ const MainAppContent: React.FC = () => {
   }, [user]);
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20 animate-pulse mb-4">
-          <Wallet className="w-6 h-6" />
-        </div>
-        <p className="text-sm font-semibold text-slate-700 animate-pulse">
-          Cargando FinanAPP...
-        </p>
-        <p className="text-xs text-slate-400 mt-1">
-          Verificando sesión segura y configuración
-        </p>
-      </div>
-    );
+    return <AppShellSkeleton />;
   }
 
-  // If user is authenticated, render responsive layout:
-  // - Desktop: Classic Navbar on top, full width multi-column content, no bottom bar
-  // - Mobile: MobileHeader on top, compact cards, Bottom Sheet modals, FAB and BottomNavBar
   if (user) {
     return (
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex selection:bg-emerald-500 selection:text-white">
-        {/* Left Sidebar (Desktop fixed + Mobile slide-out drawer) */}
-        <Sidebar activeTab={activeTab} onSelectTab={setActiveTab} />
+      <div className="min-h-screen md:h-screen md:overflow-hidden overflow-x-clip caudal-ambient-bg text-[#11181C] flex flex-col selection:bg-[#A3F732] selection:text-[#0F1705]">
+        {/* Top Clean Header */}
+        <AppHeader
+          onOpenProfile={() => setActiveTab('profile')}
+          onOpenVoiceAI={() => setIsVoiceModalOpen(true)}
+        />
 
-        {/* Main Content Column */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-          {/* Clean Top Header (Breadcrumb, mobile menu button, profile avatar trigger, Voice AI) */}
-          <AppHeader
-            onOpenProfile={() => setActiveTab('profile')}
-            onOpenVoiceAI={() => setIsVoiceModalOpen(true)}
-          />
+        {/* Body Shell: Locked Floating Left Rail + Independently Scrollable Workspace */}
+        <div className="flex-1 min-h-0 flex w-full max-w-[1440px] mx-auto md:px-6 lg:px-8">
+          <Sidebar activeTab={activeTab} onSelectTab={setActiveTab} />
 
-          {/* Main Content Area with consistent global padding and bottom dock clearance */}
-          <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-6 md:py-8 pb-32 sm:pb-36 md:pb-10">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeTab}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.18, ease: 'easeOut' }}
-              >
-                {activeTab === 'dashboard' && (
-                  <WelcomeDashboard
-                    onNavigateToHistory={() => setActiveTab('history')}
-                    onNavigateToAccounts={() => setActiveTab('accounts')}
-                    onNavigateToBudgets={() => setActiveTab('budgets')}
-                    onNavigateToSavings={() => setActiveTab('savings')}
-                    onNavigateToReports={() => setActiveTab('reports')}
-                    onNavigateToProfile={() => setActiveTab('profile')}
-                    onOpenVoiceAI={() => setIsVoiceModalOpen(true)}
-                  />
-                )}
-                {activeTab === 'history' && (
-                  <FinancialHistoryView onNavigateToDashboard={() => setActiveTab('dashboard')} />
-                )}
-                {activeTab === 'accounts' && <AccountsView />}
-                {activeTab === 'budgets' && <BudgetsView />}
-                {activeTab === 'savings' && <SavingsView />}
-                {activeTab === 'reports' && <ReportsView />}
-                {activeTab === 'categories' && <CategoriesView />}
-                {activeTab === 'admin' && <AdminUsersView />}
-                {activeTab === 'profile' && <UserProfileView />}
-              </motion.div>
-            </AnimatePresence>
+          <main
+            ref={mainRef}
+            className="flex-1 min-w-0 md:h-full md:overflow-y-auto [scrollbar-gutter:stable] px-4 sm:px-6 md:pl-5 md:pr-2 py-4 sm:py-6 pb-32 sm:pb-36 md:pb-10"
+          >
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.14, ease: 'easeOut' }}
+              className="w-full min-w-0"
+            >
+              {activeTab === 'dashboard' && (
+                <WelcomeDashboard
+                  onNavigateToHistory={() => setActiveTab('history')}
+                  onNavigateToAccounts={() => setActiveTab('accounts')}
+                  onNavigateToBudgets={() => setActiveTab('budgets')}
+                  onNavigateToSavings={() => setActiveTab('savings')}
+                  onNavigateToReports={() => setActiveTab('reports')}
+                  onNavigateToProfile={() => setActiveTab('profile')}
+                  onOpenVoiceAI={() => setIsVoiceModalOpen(true)}
+                />
+              )}
+              {activeTab === 'history' && (
+                <FinancialHistoryView onNavigateToDashboard={() => setActiveTab('dashboard')} />
+              )}
+              {activeTab === 'accounts' && <AccountsView />}
+              {activeTab === 'budgets' && <BudgetsView />}
+              {activeTab === 'savings' && <SavingsView />}
+              {activeTab === 'reports' && <ReportsView />}
+              {activeTab === 'categories' && <CategoriesView />}
+              {activeTab === 'admin' && <AdminUsersView />}
+              {activeTab === 'profile' && <UserProfileView />}
+            </motion.div>
           </main>
-
-          {/* Desktop Footer */}
-          <footer className="hidden md:block border-t border-slate-200 py-6 text-center text-xs text-slate-400 bg-white">
-            FinanAPP © {new Date().getFullYear()} • Plataforma de Gestión Financiera Personal
-          </footer>
         </div>
 
-        {/* Floating Action Button (FAB): Mobile Only for secondary tabs (hidden on dashboard to match reference layout) */}
+        {/* Floating Action Button (FAB): Mobile Only for secondary tabs */}
         {activeTab !== 'dashboard' && (
           <div className="block md:hidden">
             <DSFab
@@ -188,55 +174,57 @@ const MainAppContent: React.FC = () => {
     );
   }
 
-  // If not authenticated, render Login / Register view
+  // If not authenticated, render Minimalist Login / Register view
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 flex items-center justify-center p-3 sm:p-6">
-      <div className="w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-slate-800/20">
+    <div className="min-h-screen caudal-ambient-bg flex items-center justify-center p-3 sm:p-6">
+      <div className="w-full max-w-4xl bg-white rounded-[2rem] shadow-[0_20px_50px_rgba(17,24,28,0.08)] overflow-hidden grid grid-cols-1 md:grid-cols-12 border border-[#EAEDEB]">
         {/* Presentation Column (Desktop/Tablet) */}
-        <div className="hidden md:flex md:col-span-5 bg-gradient-to-br from-emerald-800 to-teal-900 p-8 text-white flex-col justify-between relative overflow-hidden">
+        <div className="hidden md:flex md:col-span-5 bg-[#11181C] p-8 text-white flex-col justify-between relative overflow-hidden">
+          <div
+            className="absolute -top-24 -left-24 w-72 h-72 rounded-full pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(163,247,50,0.22) 0%, transparent 70%)' }}
+          />
           <div className="relative z-10">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shadow-inner">
-                <Wallet className="w-5 h-5" />
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-10 h-10 rounded-xl bg-[#A3F732] flex items-center justify-center text-[#0F1705]">
+                <Wallet className="w-5 h-5 stroke-[2.2]" />
               </div>
-              <span className="text-xl font-bold tracking-tight">FinanAPP</span>
+              <span className="text-xl font-extrabold tracking-tight">Caudal</span>
             </div>
 
-            <h1 className="text-2xl font-extrabold tracking-tight leading-snug">
-              Toma el control inteligente de tu dinero.
+            <h1 className="text-2xl font-extrabold tracking-tight leading-snug text-balance">
+              Control claro y directo de tu dinero.
             </h1>
-            <p className="mt-3 text-emerald-100 text-xs leading-relaxed">
-              Registra tus ingresos, gastos, transferencias y presupuestos en cualquier dispositivo con total comodidad.
+            <p className="mt-3 text-[#9BA1A6] text-xs leading-relaxed">
+              Registra ingresos, gastos, metas de ahorro y presupuestos sin ruido ni complicaciones.
             </p>
           </div>
 
-          <div className="text-[11px] text-emerald-300 relative z-10">
-            FinanAPP • Inteligencia y Control Financiero Personal
+          <div className="text-[11px] text-[#687076] relative z-10">
+            Caudal · Finanzas Personales
           </div>
         </div>
 
         {/* Form Column */}
         <div className="p-6 sm:p-8 md:col-span-7 flex flex-col justify-center bg-white">
           <div className="max-w-sm mx-auto w-full">
-            {/* Mobile Brand Wordmark for Small Screens */}
-            <div className="md:hidden flex items-center justify-center gap-2 mb-6">
-              <div className="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-xs">
+            <div className="md:hidden flex items-center justify-center gap-2.5 mb-6">
+              <div className="w-9 h-9 rounded-xl bg-[#A3F732] flex items-center justify-center text-[#0F1705]">
                 <Wallet className="w-5 h-5" />
               </div>
-              <span className="text-xl font-black text-slate-900 tracking-tight">
-                FinanAPP
+              <span className="text-xl font-extrabold text-[#11181C] tracking-tight">
+                Caudal
               </span>
             </div>
 
-            {/* Segmented Tab Switcher with 44px min height */}
-            <div className="flex p-1 bg-slate-100 rounded-2xl mb-6">
+            <div className="flex p-1 bg-[#F3F5F4] rounded-full mb-6">
               <button
                 type="button"
                 onClick={() => setAuthMode('login')}
-                className={`flex-1 min-h-[44px] py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                className={`flex-1 min-h-[42px] py-2 text-xs font-bold rounded-full transition-all cursor-pointer ${
                   authMode === 'login'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-white text-[#11181C] shadow-2xs'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 Iniciar Sesión
@@ -244,10 +232,10 @@ const MainAppContent: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAuthMode('register')}
-                className={`flex-1 min-h-[44px] py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                className={`flex-1 min-h-[42px] py-2 text-xs font-bold rounded-full transition-all cursor-pointer ${
                   authMode === 'register'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-500 hover:text-slate-900'
+                    ? 'bg-white text-[#11181C] shadow-2xs'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 Registrar Cuenta

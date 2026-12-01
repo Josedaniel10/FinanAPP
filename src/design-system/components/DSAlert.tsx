@@ -19,8 +19,8 @@ export const DSAlert: React.FC<DSAlertProps> = ({
 }) => {
   const config = {
     success: {
-      bg: 'bg-emerald-50 border-emerald-200 text-emerald-900',
-      icon: <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />,
+      bg: 'bg-[#ECFCCB] border-[#A3F732]/60 text-[#0F1705]',
+      icon: <CheckCircle2 className="w-5 h-5 text-[#3F6212] shrink-0 mt-0.5" />,
     },
     warning: {
       bg: 'bg-amber-50 border-amber-200 text-amber-900',

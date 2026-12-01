@@ -68,11 +68,11 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) =
   return (
     <div className="w-full">
       <div className="mb-6 text-center">
-        <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+        <h2 className="text-2xl font-extrabold tracking-tight text-[#11181C]">
           Crear una Cuenta
         </h2>
-        <p className="text-sm text-slate-500 mt-1">
-          Únete a FinanAPP y toma el control inteligente de tu dinero
+        <p className="text-xs text-[#687076] mt-1">
+          Únete a Caudal y toma el control inteligente de tu dinero
         </p>
       </div>
 
@@ -121,7 +121,7 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) =
               type="button"
               onClick={() => setShowPassword(!showPassword)}
               tabIndex={-1}
-              className="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+              className="text-[#9BA1A6] hover:text-[#11181C] transition-colors cursor-pointer"
             >
               {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -153,13 +153,13 @@ export const RegisterForm: React.FC<RegisterFormProps> = ({ onSwitchToLogin }) =
         </DSButton>
       </form>
 
-      <div className="mt-6 pt-6 border-t border-slate-100 text-center">
-        <p className="text-xs text-slate-500">
-          ¿Ya tienes cuenta en FinanAPP?{' '}
+      <div className="mt-6 pt-6 border-t border-[#F1F3F2] text-center">
+        <p className="text-xs text-[#687076]">
+          ¿Ya tienes cuenta en Caudal?{' '}
           <button
             onClick={onSwitchToLogin}
             type="button"
-            className="text-emerald-600 hover:text-emerald-700 font-semibold hover:underline cursor-pointer"
+            className="text-[#11181C] font-bold underline decoration-[#A3F732] decoration-2 underline-offset-4 hover:opacity-80 cursor-pointer"
           >
             Inicia sesión aquí
           </button>

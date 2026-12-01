@@ -68,7 +68,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
       );
     }
     return (
-      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+      <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFCCB] text-[#3F6212]">
         <CheckCircle2 className="w-3 h-3" />
         <span>Saludable</span>
       </div>
@@ -78,41 +78,41 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
   const getProgressBarColor = () => {
     if (isExceeded) return 'bg-rose-500';
     if (isWarning) return 'bg-amber-500';
-    return 'bg-emerald-500';
+    return 'bg-[#A3F732]';
   };
 
   const clampedPercentage = Math.min(percentage, 100);
 
   return (
     <div
-      className={`bg-white rounded-2xl p-5 border transition-all duration-200 shadow-xs hover:shadow-md ${
+      className={`bg-white rounded-3xl p-5 border transition-all duration-200 shadow-[0_1px_2px_rgba(17,24,28,0.03)] hover:shadow-sm ${
         isExceeded
-          ? 'border-rose-300 ring-1 ring-rose-200 bg-rose-50/10'
+          ? 'border-rose-300 ring-1 ring-rose-200'
           : isWarning
-          ? 'border-amber-300 ring-1 ring-amber-200 bg-amber-50/10'
-          : 'border-slate-200'
+          ? 'border-amber-300 ring-1 ring-amber-200'
+          : 'border-[#EAEDEB]'
       }`}
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-3 mb-4">
         <div className="flex items-center gap-3 min-w-0">
           <div
-            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white font-bold text-sm shadow-xs"
-            style={{ backgroundColor: category?.color || '#059669' }}
+            className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-white font-bold text-sm"
+            style={{ backgroundColor: category?.color || '#11181C' }}
           >
             {category?.name?.charAt(0).toUpperCase() || 'P'}
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h4 className="text-sm font-bold text-slate-900 truncate">
+              <h4 className="text-sm font-bold text-[#11181C] truncate">
                 {category?.name || 'Categoría de gasto'}
               </h4>
-              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 shrink-0">
+              <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#F3F5F4] text-[#687076] shrink-0">
                 {periodLabels[period] || period}
               </span>
             </div>
             {name && (
-              <p className="text-xs text-slate-500 truncate mt-0.5 font-medium">
+              <p className="text-xs text-[#687076] truncate mt-0.5 font-medium">
                 {name}
               </p>
             )}
@@ -124,8 +124,8 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
       </div>
 
       {/* Date Range */}
-      <div className="flex items-center gap-1.5 text-[11px] text-slate-500 mb-4 bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-100">
-        <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+      <div className="flex items-center gap-1.5 text-[11px] text-[#687076] mb-4 bg-[#F6F8F7] px-3 py-1.5 rounded-xl">
+        <Calendar className="w-3.5 h-3.5 text-[#9BA1A6] shrink-0" />
         <span className="truncate">
           {startDate} al {endDate}
         </span>
@@ -134,17 +134,17 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
       {/* Progress & Numbers */}
       <div className="space-y-2 mb-4">
         <div className="flex items-baseline justify-between text-xs">
-          <span className="font-semibold text-slate-600">Gastado:</span>
-          <span className="font-bold text-slate-900 text-sm">
+          <span className="font-medium text-[#687076]">Gastado:</span>
+          <span className="font-bold text-[#11181C] text-sm tabular-nums">
             {format(spent)}{' '}
-            <span className="text-xs text-slate-400 font-normal">
+            <span className="text-xs text-[#9BA1A6] font-normal">
               de {format(limitAmount)}
             </span>
           </span>
         </div>
 
         {/* Progress Bar Container */}
-        <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+        <div className="w-full bg-[#F3F5F4] h-2.5 rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all duration-500 ${getProgressBarColor()}`}
             style={{ width: `${clampedPercentage}%` }}
@@ -152,16 +152,16 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
         </div>
 
         <div className="flex items-center justify-between text-xs pt-1">
-          <span className="font-medium text-slate-500">
+          <span className="font-medium text-[#687076] tabular-nums">
             {percentage}% utilizado
           </span>
           <span
-            className={`font-semibold ${
+            className={`font-semibold tabular-nums ${
               remaining < 0
                 ? 'text-rose-600'
                 : remaining === 0
                 ? 'text-amber-600'
-                : 'text-emerald-700'
+                : 'text-[#16A34A]'
             }`}
           >
             {remaining < 0
@@ -172,11 +172,11 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
       </div>
 
       {/* Actions footer */}
-      <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+      <div className="pt-3 border-t border-[#F3F5F4] flex items-center justify-between">
         <button
           type="button"
           onClick={() => onViewDetails(budget)}
-          className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-emerald-50 transition-colors cursor-pointer"
+          className="text-xs font-semibold text-[#11181C] hover:text-[#3F6212] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F6F8F7] hover:bg-[#ECFCCB] transition-colors cursor-pointer"
         >
           <ListFilter className="w-3.5 h-3.5" />
           <span>Ver Gastos</span>
@@ -186,7 +186,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
           <button
             type="button"
             onClick={() => onEdit(budget)}
-            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4] rounded-full transition-colors cursor-pointer"
             title="Editar presupuesto"
             aria-label="Editar presupuesto"
           >
@@ -195,7 +195,7 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({
           <button
             type="button"
             onClick={() => onDelete(budget.id)}
-            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+            className="p-2 text-[#687076] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
             title="Eliminar presupuesto"
             aria-label="Eliminar presupuesto"
           >

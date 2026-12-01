@@ -37,14 +37,14 @@ export const Navbar: React.FC<NavbarProps> = ({
             onClick={() => onSelectTab && onSelectTab('dashboard')}
             className="flex items-center gap-3 cursor-pointer"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-sm shadow-emerald-500/20">
+            <div className="w-10 h-10 rounded-xl bg-[#A3F732] flex items-center justify-center text-[#0F1705]">
               <Wallet className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-lg font-bold tracking-tight text-slate-900">
-                Finan<span className="text-emerald-600">APP</span>
+              <span className="text-lg font-bold tracking-tight text-[#11181C]">
+                Caudal
               </span>
-              <p className="text-[11px] text-slate-500 hidden sm:block">
+              <p className="text-[11px] text-[#687076] hidden sm:block">
                 Gestión Financiera Personal
               </p>
             </div>
@@ -52,14 +52,14 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Desktop Navigation Tabs */}
           {user && onSelectTab && (
-            <nav className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl">
+            <nav className="flex items-center gap-1.5 p-1 bg-[#F3F5F4] rounded-full">
               <button
                 type="button"
                 onClick={() => onSelectTab('dashboard')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'dashboard'
-                    ? 'bg-white text-emerald-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#11181C] text-white'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
@@ -68,10 +68,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('history')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'history'
-                    ? 'bg-white text-emerald-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#11181C] text-white'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 <History className="w-3.5 h-3.5" />
@@ -80,10 +80,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('accounts')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'accounts'
-                    ? 'bg-white text-emerald-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#11181C] text-white'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 <CreditCard className="w-3.5 h-3.5" />
@@ -92,10 +92,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('categories')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'categories'
-                    ? 'bg-white text-emerald-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#11181C] text-white'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 <Tag className="w-3.5 h-3.5" />
@@ -104,10 +104,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('budgets')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'budgets'
-                    ? 'bg-white text-emerald-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#11181C] text-white'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 <Target className="w-3.5 h-3.5" />
@@ -116,10 +116,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('savings')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'savings'
-                    ? 'bg-white text-emerald-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#11181C] text-white'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 <PiggyBank className="w-3.5 h-3.5" />
@@ -128,10 +128,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectTab('reports')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                   activeTab === 'reports'
-                    ? 'bg-white text-emerald-700 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#11181C] text-white'
+                    : 'text-[#687076] hover:text-[#11181C]'
                 }`}
               >
                 <BarChart3 className="w-3.5 h-3.5" />
@@ -141,10 +141,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={() => onSelectTab('admin')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'admin'
-                      ? 'bg-emerald-600 text-white shadow-xs'
-                      : 'text-emerald-700 hover:text-emerald-900 bg-emerald-50/80'
+                      ? 'bg-[#A3F732] text-[#0F1705]'
+                      : 'text-[#3F6212] hover:text-[#0F1705] bg-[#ECFCCB]'
                   }`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
@@ -158,20 +158,20 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* User profile & actions */}
         {user && (
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F6F8F7] border border-[#EAEDEB]">
+              <div className="w-7 h-7 rounded-full bg-[#11181C] text-[#A3F732] flex items-center justify-center font-bold text-xs">
                 {user.name.charAt(0).toUpperCase()}
               </div>
               <div className="text-left">
-                <p className="text-xs font-semibold text-slate-800 leading-tight">
+                <p className="text-xs font-semibold text-[#11181C] leading-tight">
                   {user.name}
                   {user.role === 'ADMIN' && (
-                    <span className="ml-1.5 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded">
+                    <span className="ml-1.5 text-[10px] font-bold text-[#3F6212] bg-[#ECFCCB] px-1.5 py-0.2 rounded-full">
                       ADMIN
                     </span>
                   )}
                 </p>
-                <p className="text-[10px] text-slate-500 leading-tight">
+                <p className="text-[10px] text-[#687076] leading-tight">
                   {user.email}
                 </p>
               </div>

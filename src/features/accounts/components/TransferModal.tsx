@@ -3,11 +3,13 @@ import { Account } from '../services/account.service';
 import { transactionService } from '../../transactions/services/transaction.service';
 import { categoryService } from '../../categories/services/category.service';
 import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
-import { ArrowLeftRight, DollarSign, Calendar, FileText, ArrowRight } from 'lucide-react';
+import { ArrowLeftRight, Calendar, FileText } from 'lucide-react';
 import { showToast } from '../../../stores/toastStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { ACCOUNT_KEYS } from '../hooks/useAccountsQuery';
 import { TRANSACTION_KEYS } from '../../transactions/hooks/useTransactionsQuery';
+import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
+import { formatMoney } from '../../../shared/constants/currencies';
 
 interface TransferModalProps {
   isOpen: boolean;
@@ -33,7 +35,6 @@ export const TransferModal: React.FC<TransferModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [transferCategoryId, setTransferCategoryId] = useState<string>('');
 
-  // Find origin and destination account objects
   const originAccount = accounts.find((a) => a.id === originId) || null;
   const destinationAccount = accounts.find((a) => a.id === destinationId) || null;
   const isMultiCurrency =
@@ -42,14 +43,17 @@ export const TransferModal: React.FC<TransferModalProps> = ({
     originAccount.currency !== destinationAccount.currency;
 
   useEffect(() => {
-    // Resolve transfer category
-    categoryService.getCategories().then((res) => {
-      const cats = res.data;
-      const transferCat =
-        cats.find((c) => c.name.toLowerCase().includes('transfer') || (c.type as string) === 'TRANSFER') ||
-        cats[0];
-      if (transferCat) setTransferCategoryId(transferCat.id);
-    }).catch(() => {});
+    categoryService
+      .getCategories()
+      .then((res) => {
+        const cats = res.data;
+        const transferCat =
+          cats.find(
+            (c) => c.name.toLowerCase().includes('transfer') || (c.type as string) === 'TRANSFER'
+          ) || cats[0];
+        if (transferCat) setTransferCategoryId(transferCat.id);
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -72,7 +76,6 @@ export const TransferModal: React.FC<TransferModalProps> = ({
     }
   }, [isOpen, accounts, defaultOriginAccountId]);
 
-  // Handle amount change and auto sync destination amount if same currency
   const handleAmountChange = (val: string) => {
     setAmount(val);
     if (!isMultiCurrency) {
@@ -109,7 +112,11 @@ export const TransferModal: React.FC<TransferModalProps> = ({
 
     if (originAccount && parsedAmount > originAccount.balance) {
       setError(
-        `Saldo insuficiente en ${originAccount.name}. Saldo disponible: ${originAccount.currency} ${originAccount.balance.toFixed(2)}`
+        `Saldo insuficiente en ${originAccount.name}. Disponible: ${formatMoney(
+          originAccount.balance,
+          originAccount.currency,
+          { showCode: true }
+        )}`
       );
       return;
     }
@@ -134,15 +141,14 @@ export const TransferModal: React.FC<TransferModalProps> = ({
         paymentMethod: 'TRANSFER',
       });
 
-      // Invalidate relevant TanStack queries
       queryClient.invalidateQueries({ queryKey: ACCOUNT_KEYS.all });
       queryClient.invalidateQueries({ queryKey: TRANSACTION_KEYS.all });
 
       showToast({
         type: 'success',
-        message: `Transferencia de ${originAccount?.currency} ${parsedAmount.toFixed(
-          2
-        )} realizada con éxito.`,
+        message: `Transferencia de ${formatMoney(parsedAmount, originAccount?.currency, {
+          showCode: true,
+        })} realizada con éxito.`,
       });
       onClose();
     } catch (err: any) {
@@ -156,9 +162,10 @@ export const TransferModal: React.FC<TransferModalProps> = ({
     <DSBottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title="Transferir entre Cuentas"
-      subtitle="Movimiento atómico de fondos entre cuentas propias con soporte multidivisa"
-      maxHeight="75"
+      size="xl"
+      maxHeight="90"
+      title="Transferir entre cuentas"
+      subtitle="Mueve fondos entre tus cuentas propias al instante"
       footer={
         <div className="flex gap-3">
           <DSButton
@@ -180,12 +187,12 @@ export const TransferModal: React.FC<TransferModalProps> = ({
             onClick={handleSubmit}
             disabled={accounts.length < 2}
           >
-            Confirmar Transferencia
+            Confirmar transferencia
           </DSButton>
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && <DSAlert type="error" message={error} onClose={() => setError(null)} />}
 
         {accounts.length < 2 && (
@@ -196,35 +203,33 @@ export const TransferModal: React.FC<TransferModalProps> = ({
         )}
 
         {/* Source & Destination Account Selectors */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {/* Source Account */}
-          <div className="space-y-1">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
             <DSSelect
-              label="Cuenta de Origen (Debitar)"
+              label="Cuenta origen"
               value={originId}
               onChange={(e) => setOriginId(e.target.value)}
               disabled={accounts.length < 2}
             >
               {accounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
-                  {acc.name} ({acc.currency} {acc.balance.toFixed(2)})
+                  {acc.name} ({formatMoney(acc.balance, acc.currency, { showCode: true })})
                 </option>
               ))}
             </DSSelect>
             {originAccount && (
-              <p className="text-[11px] text-slate-500 flex items-center justify-between px-1">
+              <p className="text-[11px] text-[#687076] flex items-center justify-between px-1">
                 <span>Disponible:</span>
-                <span className="font-mono font-bold text-slate-800">
-                  {originAccount.currency} {originAccount.balance.toFixed(2)}
+                <span className="font-bold text-[#11181C] tabular-nums">
+                  {formatMoney(originAccount.balance, originAccount.currency, { showCode: true })}
                 </span>
               </p>
             )}
           </div>
 
-          {/* Destination Account */}
-          <div className="space-y-1">
+          <div className="space-y-1.5">
             <DSSelect
-              label="Cuenta de Destino (Acreditar)"
+              label="Cuenta destino"
               value={destinationId}
               onChange={(e) => setDestinationId(e.target.value)}
               disabled={accounts.length < 2}
@@ -233,97 +238,78 @@ export const TransferModal: React.FC<TransferModalProps> = ({
                 .filter((a) => a.id !== originId)
                 .map((acc) => (
                   <option key={acc.id} value={acc.id}>
-                    {acc.name} ({acc.currency} {acc.balance.toFixed(2)})
+                    {acc.name} ({formatMoney(acc.balance, acc.currency, { showCode: true })})
                   </option>
                 ))}
             </DSSelect>
             {destinationAccount && (
-              <p className="text-[11px] text-slate-500 flex items-center justify-between px-1">
+              <p className="text-[11px] text-[#687076] flex items-center justify-between px-1">
                 <span>Saldo actual:</span>
-                <span className="font-mono font-bold text-slate-800">
-                  {destinationAccount.currency} {destinationAccount.balance.toFixed(2)}
+                <span className="font-bold text-[#11181C] tabular-nums">
+                  {formatMoney(destinationAccount.balance, destinationAccount.currency, {
+                    showCode: true,
+                  })}
                 </span>
               </p>
             )}
           </div>
         </div>
 
-        {/* Amount to transfer */}
-        <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-            Monto a Transferir ({originAccount?.currency || 'USD'})
-          </label>
-          <div className="relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 font-mono text-sm font-bold">
-              {originAccount?.currency || '$'}
-            </div>
-            <input
-              type="number"
-              step="0.01"
-              min="0.01"
-              required
-              value={amount}
-              onChange={(e) => handleAmountChange(e.target.value)}
-              placeholder="0.00"
-              className="w-full min-h-[48px] pl-12 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-mono text-xl font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
-            />
-          </div>
-        </div>
+        {/* Hero Country-Aware Amount Input */}
+        <CurrencyAmountInput
+          label="Monto a transferir"
+          value={amount}
+          onChange={handleAmountChange}
+          currency={originAccount?.currency || 'USD'}
+          min={0.01}
+          autoFocus
+          required
+        />
 
         {/* Multicurrency Destination Amount Field if currencies differ */}
-        {isMultiCurrency && (
-          <div className="p-3 bg-blue-50/70 border border-blue-200 rounded-2xl space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-blue-900">
+        {isMultiCurrency && destinationAccount && (
+          <div className="p-4 bg-sky-50/70 border border-sky-200 rounded-2xl space-y-3">
+            <div className="flex items-center justify-between text-xs font-bold text-sky-900">
               <span className="flex items-center gap-1.5">
-                <ArrowLeftRight className="w-4 h-4 text-blue-600" /> Conversión Multidivisa
+                <ArrowLeftRight className="w-4 h-4 text-sky-600" /> Conversión multidivisa
               </span>
-              <span className="text-[11px] text-blue-600 font-medium">
-                {originAccount?.currency} → {destinationAccount?.currency}
+              <span className="text-[11px] text-sky-700 font-medium">
+                {originAccount?.currency} → {destinationAccount.currency}
               </span>
             </div>
-            <p className="text-[11px] text-blue-800">
-              Las cuentas tienen monedas diferentes. Ingresa el monto exacto que se acreditará en{' '}
-              <span className="font-bold">{destinationAccount?.currency}</span>:
-            </p>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-blue-600 font-mono text-sm font-bold">
-                {destinationAccount?.currency}
-              </div>
-              <input
-                type="number"
-                step="0.01"
-                min="0.01"
-                required
-                value={destinationAmount}
-                onChange={(e) => setDestinationAmount(e.target.value)}
-                placeholder="0.00"
-                className="w-full min-h-[44px] pl-14 pr-4 py-2 bg-white border border-blue-300 rounded-xl text-blue-950 font-mono text-lg font-bold focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-              />
-            </div>
+            <CurrencyAmountInput
+              label={`Monto recibido en ${destinationAccount.currency}`}
+              value={destinationAmount}
+              onChange={setDestinationAmount}
+              currency={destinationAccount.currency}
+              showPresets={false}
+              min={0.01}
+              required
+            />
           </div>
         )}
 
         {/* Live Balance Preview Card */}
         {originAccount && destinationAccount && parsedAmount > 0 && (
-          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/90 text-xs space-y-2">
-            <p className="font-semibold text-slate-700">Vista previa de saldos resultantes:</p>
-            <div className="flex items-center justify-between text-slate-600">
-              <span>{originAccount.name}:</span>
-              <span className="font-mono tabular-nums">
-                {originAccount.currency} {originAccount.balance.toFixed(2)} →{' '}
+          <div className="p-4 bg-[#F6F8F7] rounded-2xl border border-[#EAEDEB] text-xs space-y-2">
+            <p className="font-bold text-[#11181C]">Saldos después de transferir</p>
+            <div className="flex items-center justify-between text-[#687076]">
+              <span>{originAccount.name}</span>
+              <span className="tabular-nums">
+                {formatMoney(originAccount.balance, originAccount.currency)} →{' '}
                 <strong
-                  className={originNewBalance < 0 ? 'text-rose-600 font-bold' : 'text-slate-900'}
+                  className={originNewBalance < 0 ? 'text-rose-600 font-bold' : 'text-[#11181C]'}
                 >
-                  {originAccount.currency} {originNewBalance.toFixed(2)}
+                  {formatMoney(originNewBalance, originAccount.currency)}
                 </strong>
               </span>
             </div>
-            <div className="flex items-center justify-between text-slate-600">
-              <span>{destinationAccount.name}:</span>
-              <span className="font-mono tabular-nums">
-                {destinationAccount.currency} {destinationAccount.balance.toFixed(2)} →{' '}
-                <strong className="text-emerald-700 font-bold">
-                  {destinationAccount.currency} {destinationNewBalance.toFixed(2)}
+            <div className="flex items-center justify-between text-[#687076]">
+              <span>{destinationAccount.name}</span>
+              <span className="tabular-nums">
+                {formatMoney(destinationAccount.balance, destinationAccount.currency)} →{' '}
+                <strong className="text-[#16A34A] font-bold">
+                  {formatMoney(destinationNewBalance, destinationAccount.currency)}
                 </strong>
               </span>
             </div>
@@ -331,7 +317,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
         )}
 
         {/* Date and Optional Note */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <DSInput
             label="Fecha"
             type="date"
@@ -340,8 +326,8 @@ export const TransferModal: React.FC<TransferModalProps> = ({
             leftIcon={<Calendar className="w-4 h-4" />}
           />
           <DSInput
-            label="Nota / Concepto (Opcional)"
-            placeholder="Ej. Ahorro quincenal, pago de tarjeta..."
+            label="Nota o concepto (opcional)"
+            placeholder="Ej. Ahorro quincenal, pago tarjeta..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             leftIcon={<FileText className="w-4 h-4" />}

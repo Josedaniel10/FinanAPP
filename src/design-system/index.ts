@@ -11,3 +11,4 @@ export * from './components/DSTable';
 export * from './components/DSBadge';
 export * from './components/DSAlert';
 export * from './components/DSToast';
+export * from './components/DSSkeleton';

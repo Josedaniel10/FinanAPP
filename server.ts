@@ -39,7 +39,7 @@ export function createApp() {
         success: false,
         code: 'MONGODB_ATLAS_REQUIRED',
         message:
-          'FinanAPP está configurada para operar exclusivamente con MongoDB Atlas. Por favor, define tu variable MONGODB_URI en el archivo .env para sincronizar con tu base de datos en la nube.',
+          'Caudal está configurada para operar exclusivamente con MongoDB Atlas. Por favor, define tu variable MONGODB_URI en el archivo .env para sincronizar con tu base de datos en la nube.',
       });
     }
     next();
@@ -81,8 +81,8 @@ async function bootstrap() {
   // AI Studio environment requires server to listen strictly on port 3000
   const PORT = 3000;
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 FinanAPP Server running on http://localhost:${PORT}`);
-    console.log(`📡 FinanAPP API v1 ready at http://localhost:${PORT}/api/v1`);
+    console.log(`🚀 Caudal Server running on http://localhost:${PORT}`);
+    console.log(`📡 Caudal API v1 ready at http://localhost:${PORT}/api/v1`);
 
     // Initialize database in background so port 3000 is open immediately
     initializeDatabase().catch((err) => {

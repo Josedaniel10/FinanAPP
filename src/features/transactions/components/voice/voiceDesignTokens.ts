@@ -1,39 +1,39 @@
 /**
  * Design Tokens for Voice AI Transaction Modal
- * Matching FinanAPP page light theme: Emerald #059669 / Slate-50 / Pure White cards
+ * Matching Caudal Electric Lime & Obsidian theme
  */
 
 export const voiceTokens = {
   colors: {
-    primary: '#059669', // Emerald 600 (FinanAPP brand)
-    primaryHover: '#047857', // Emerald 700
-    primaryLight: '#D1FAE5', // Emerald 100
-    primaryGlow: 'rgba(5, 150, 105, 0.20)',
-    income: '#059669', // Emerald
-    incomeBg: '#ECFDF5', // Emerald 50
-    incomeBorder: '#A7F3D0', // Emerald 200
-    expense: '#E11D48', // Rose 600
-    expenseBg: '#FFF1F2', // Rose 50
-    expenseBorder: '#FECDD3', // Rose 200
-    transfer: '#0D9488', // Teal 600
-    transferBg: '#F0FDFA', // Teal 50
-    transferBorder: '#99F6E4', // Teal 200
-    neutralDark: '#0F172A', // Slate 900
-    neutralGray: '#64748B', // Slate 500
-    neutralLight: '#F8FAFC', // Slate 50
-    surface: '#FFFFFF', // Pure White
-    border: '#E2E8F0', // Slate 200
+    primary: '#A3F732', // Electric Lime
+    primaryHover: '#92E81E',
+    primaryLight: '#ECFCCB',
+    primaryGlow: 'rgba(163, 247, 50, 0.25)',
+    income: '#16A34A',
+    incomeBg: '#ECFCCB',
+    incomeBorder: '#A3F732',
+    expense: '#E11D48',
+    expenseBg: '#FFF1F2',
+    expenseBorder: '#FECDD3',
+    transfer: '#0284C7',
+    transferBg: '#F0F9FF',
+    transferBorder: '#BAE6FD',
+    neutralDark: '#11181C',
+    neutralGray: '#687076',
+    neutralLight: '#F6F8F7',
+    surface: '#FFFFFF',
+    border: '#EAEDEB',
   },
   radii: {
     sheetTop: '24px',
     card: '16px',
-    button: '12px',
+    button: '9999px',
     pill: '9999px',
   },
   shadows: {
-    sheet: '0 -10px 40px rgba(0, 0, 0, 0.08)',
-    buttonPrimary: '0 4px 14px rgba(5, 150, 105, 0.25)',
-    card: '0 1px 3px rgba(0, 0, 0, 0.04)',
+    sheet: '0 -10px 40px rgba(17, 24, 28, 0.08)',
+    buttonPrimary: '0 4px 14px rgba(163, 247, 50, 0.28)',
+    card: '0 1px 3px rgba(17, 24, 28, 0.04)',
   },
   transitions: {
     fast: 'all 0.15s cubic-bezier(0.4, 0, 0.2, 1)',

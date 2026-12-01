@@ -15,11 +15,11 @@ export const DSBadge: React.FC<DSBadgeProps> = ({
   className = '',
 }) => {
   const variantStyles = {
-    neutral: 'bg-slate-100 text-slate-700',
-    success: 'bg-emerald-50 text-emerald-700 font-medium',
+    neutral: 'bg-[#F3F5F4] text-[#687076]',
+    success: 'bg-[#ECFCCB] text-[#3F6212] font-semibold',
     warning: 'bg-amber-50 text-amber-700 font-medium',
     danger: 'bg-rose-50 text-rose-700 font-medium',
-    info: 'bg-blue-50 text-blue-700 font-medium',
+    info: 'bg-sky-50 text-sky-700 font-medium',
   };
 
   const sizeStyles = {

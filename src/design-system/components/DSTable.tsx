@@ -32,7 +32,7 @@ export function DSTable<T>({
 }: DSTableProps<T>) {
   if (isLoading) {
     return (
-      <div className="p-8 text-center text-sm text-slate-400 animate-pulse">
+      <div className="p-8 text-center text-sm text-[#9BA1A6] animate-pulse">
         Cargando datos...
       </div>
     );
@@ -41,7 +41,7 @@ export function DSTable<T>({
   if (data.length === 0) {
     return (
       <div className="p-8 text-center flex flex-col items-center justify-center">
-        <p className="text-sm text-slate-500 mb-3">{emptyMessage}</p>
+        <p className="text-sm text-[#687076] mb-3">{emptyMessage}</p>
         {emptyAction && <div>{emptyAction}</div>}
       </div>
     );
@@ -51,11 +51,11 @@ export function DSTable<T>({
     <div className={`w-full overflow-x-auto ${className}`}>
       <table className="w-full text-left border-collapse text-sm">
         <thead>
-          <tr className="border-b border-slate-100 bg-slate-50/50">
+          <tr className="border-b border-[#EAEDEB] bg-[#F6F8F7]">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className={`py-3 px-4 text-xs font-semibold text-slate-500 uppercase tracking-wider ${
+                className={`py-3 px-4 text-xs font-semibold text-[#687076] uppercase tracking-wider ${
                   col.align === 'right'
                     ? 'text-right'
                     : col.align === 'center'
@@ -68,13 +68,13 @@ export function DSTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-[#EAEDEB]">
           {data.map((item) => (
             <tr
               key={keyExtractor(item)}
               onClick={() => onRowClick?.(item)}
               className={`${
-                onRowClick ? 'cursor-pointer hover:bg-slate-50/80' : ''
+                onRowClick ? 'cursor-pointer hover:bg-[#F6F8F7]' : ''
               } ${dsTokens.transitions.default}`}
             >
               {columns.map((col) => {
@@ -85,7 +85,7 @@ export function DSTable<T>({
                 return (
                   <td
                     key={col.key}
-                    className={`py-3 px-4 text-slate-700 ${
+                    className={`py-3 px-4 text-[#11181C] ${
                       col.align === 'right'
                         ? `text-right ${dsTokens.typography.fontNumeric}`
                         : col.align === 'center'

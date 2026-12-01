@@ -20,50 +20,50 @@ export const PaymentMethodsChart: React.FC<PaymentMethodsChartProps> = ({ paymen
   const getMethodIcon = (method: string) => {
     switch (method) {
       case 'CASH':
-        return <Banknote className="w-4 h-4 text-emerald-600" />;
+        return <Banknote className="w-4 h-4 text-[#16A34A]" />;
       case 'DEBIT_CARD':
-        return <CreditCard className="w-4 h-4 text-blue-600" />;
+        return <CreditCard className="w-4 h-4 text-sky-600" />;
       case 'CREDIT_CARD':
-        return <CreditCard className="w-4 h-4 text-purple-600" />;
+        return <CreditCard className="w-4 h-4 text-[#11181C]" />;
       case 'TRANSFER':
         return <ArrowRightLeft className="w-4 h-4 text-amber-600" />;
       default:
-        return <MoreHorizontal className="w-4 h-4 text-slate-500" />;
+        return <MoreHorizontal className="w-4 h-4 text-[#687076]" />;
     }
   };
 
   const getMethodBarColor = (method: string) => {
     switch (method) {
       case 'CASH':
-        return 'bg-emerald-500';
+        return 'bg-[#A3F732]';
       case 'DEBIT_CARD':
-        return 'bg-blue-500';
+        return 'bg-sky-500';
       case 'CREDIT_CARD':
-        return 'bg-purple-500';
+        return 'bg-[#11181C]';
       case 'TRANSFER':
         return 'bg-amber-500';
       default:
-        return 'bg-slate-400';
+        return 'bg-[#9BA1A6]';
     }
   };
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <CreditCard className="w-4 h-4 text-blue-600" />
-          <h3 className="font-bold text-base text-slate-900">
+          <CreditCard className="w-4 h-4 text-[#11181C]" />
+          <h3 className="font-bold text-base text-[#11181C]">
             Canales y Métodos de Pago
           </h3>
         </div>
-        <span className="text-xs text-slate-400 font-mono">
+        <span className="text-xs text-[#9BA1A6] font-mono">
           {paymentMethods.length} canales
         </span>
       </div>
 
       {paymentMethods.length === 0 ? (
-        <div className="p-6 text-center text-slate-400 text-xs">
+        <div className="p-6 text-center text-[#9BA1A6] text-xs">
           No hay movimientos con método de pago registrado en este periodo.
         </div>
       ) : (
@@ -71,27 +71,27 @@ export const PaymentMethodsChart: React.FC<PaymentMethodsChartProps> = ({ paymen
           {paymentMethods.map((pm) => (
             <div
               key={pm.method}
-              className="p-3 rounded-2xl bg-slate-50 border border-slate-100/80 space-y-2 hover:bg-slate-100/60 transition-colors"
+              className="p-3.5 rounded-2xl bg-[#F6F8F7] border border-[#EAEDEB] space-y-2 hover:bg-[#F3F5F4] transition-colors"
             >
               <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-xl bg-white flex items-center justify-center shadow-2xs border border-slate-200/60">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center shadow-2xs border border-[#EAEDEB]">
                     {getMethodIcon(pm.method)}
                   </div>
                   <div>
-                    <p className="font-bold text-slate-800 leading-tight">{pm.label}</p>
-                    <p className="text-[11px] text-slate-400">{pm.count} transacciones</p>
+                    <p className="font-semibold text-[#11181C] leading-tight">{pm.label}</p>
+                    <p className="text-[11px] text-[#9BA1A6]">{pm.count} transacciones</p>
                   </div>
                 </div>
 
-                <div className="text-right font-mono tabular-nums">
-                  <p className="font-black text-slate-900 text-sm">{format(pm.total)}</p>
-                  <p className="text-[11px] font-semibold text-slate-500">{pm.percentage}% del volumen</p>
+                <div className="text-right tabular-nums">
+                  <p className="font-bold text-[#11181C] text-sm">{format(pm.total)}</p>
+                  <p className="text-[11px] font-semibold text-[#687076]">{pm.percentage}% del volumen</p>
                 </div>
               </div>
 
               {/* Progress bar */}
-              <div className="w-full h-1.5 bg-slate-200/70 rounded-full overflow-hidden">
+              <div className="w-full h-1.5 bg-[#EAEDEB] rounded-full overflow-hidden">
                 <div
                   className={`h-full rounded-full transition-all duration-500 ${getMethodBarColor(pm.method)}`}
                   style={{ width: `${pm.percentage}%` }}

@@ -17,6 +17,7 @@ import { BudgetCard } from './BudgetCard';
 import { BudgetModal } from './BudgetModal';
 import { BudgetDetailModal } from './BudgetDetailModal';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
+import { KpiCardsSkeleton, BudgetsGridSkeleton } from '../../../shared/components/PageSkeletons';
 
 export const BudgetsView: React.FC = () => {
   const { format, preferredCurrency } = useCurrency();
@@ -110,15 +111,10 @@ export const BudgetsView: React.FC = () => {
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-              <Target className="w-5 h-5" />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              Presupuestos Financieros
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl sm:text-[26px] font-bold text-[#11181C] tracking-tight">
+            Presupuestos Financieros
+          </h1>
+          <p className="text-xs sm:text-sm text-[#687076] mt-0.5">
             Establece techos de gasto por categoría y mantén tus egresos bajo control inteligente.
           </p>
         </div>
@@ -127,7 +123,7 @@ export const BudgetsView: React.FC = () => {
           <button
             type="button"
             onClick={loadData}
-            className="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-xs cursor-pointer"
+            className="p-2.5 rounded-full border border-[#EAEDEB] bg-white text-[#687076] hover:bg-[#F3F5F4] hover:text-[#11181C] transition-colors cursor-pointer"
             title="Actualizar datos"
             aria-label="Actualizar datos"
           >
@@ -136,7 +132,7 @@ export const BudgetsView: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#A3F732] hover:bg-[#92E81E] text-[#0F1705] text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Nuevo Presupuesto</span>
@@ -147,7 +143,7 @@ export const BudgetsView: React.FC = () => {
       {/* Alert Banner if there are exceeded or warning budgets */}
       {summary && (summary.exceededCount > 0 || summary.warningCount > 0) && (
         <div
-          className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+          className={`p-4 rounded-3xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
             summary.exceededCount > 0
               ? 'bg-rose-50 border-rose-200 text-rose-900'
               : 'bg-amber-50 border-amber-200 text-amber-900'
@@ -173,7 +169,7 @@ export const BudgetsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setFilterTab(summary.exceededCount > 0 ? 'EXCEEDED' : 'WARNING')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 cursor-pointer ${
               summary.exceededCount > 0
                 ? 'bg-rose-600 text-white hover:bg-rose-700'
                 : 'bg-amber-600 text-white hover:bg-amber-700'
@@ -185,84 +181,86 @@ export const BudgetsView: React.FC = () => {
       )}
 
       {/* KPI Metrics Cards */}
-      {summary && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+      {loading ? (
+        <KpiCardsSkeleton count={4} columnsClass="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" />
+      ) : summary && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="bg-white p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-[#687076]">
                 Presupuesto Total
               </span>
-              <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-600">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F5F4] flex items-center justify-center text-[#11181C]">
                 <Target className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-xl font-extrabold text-slate-900 mt-2">
+            <p className="text-xl font-bold text-[#11181C] tabular-nums mt-2">
               {format(summary.totalLimit)}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-[#9BA1A6] mt-1">
               En {summary.budgetsCount} categorías planificadas
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-[#687076]">
                 Gasto Acumulado
               </span>
-              <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-600">
+              <div className="w-8 h-8 rounded-xl bg-rose-50 flex items-center justify-center text-rose-600">
                 <TrendingDown className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-xl font-extrabold text-rose-600 mt-2">
+            <p className="text-xl font-bold text-rose-600 tabular-nums mt-2">
               {format(summary.totalSpent)}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-[#9BA1A6] mt-1">
               {summary.overallPercentage}% del total presupuestado
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-[#687076]">
                 Saldo Disponible
               </span>
-              <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+              <div className="w-8 h-8 rounded-xl bg-[#ECFCCB] flex items-center justify-center text-[#3F6212]">
                 <DollarSign className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-xl font-extrabold text-emerald-700 mt-2">
+            <p className="text-xl font-bold text-[#16A34A] tabular-nums mt-2">
               {format(summary.totalRemaining)}
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-[#9BA1A6] mt-1">
               Margen disponible total
             </p>
           </div>
 
-          <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div className="bg-white p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-medium text-[#687076]">
                 Estado General
               </span>
-              <div className="w-8 h-8 rounded-lg bg-teal-50 flex items-center justify-center text-teal-600">
+              <div className="w-8 h-8 rounded-xl bg-[#F3F5F4] flex items-center justify-center text-[#11181C]">
                 <PieChart className="w-4 h-4" />
               </div>
             </div>
             <div className="flex items-center gap-2 mt-2">
-              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+              <span className="text-xs font-bold text-[#3F6212] bg-[#ECFCCB] px-2 py-0.5 rounded-full">
                 {summary.normalCount} OK
               </span>
               {summary.warningCount > 0 && (
-                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">
                   {summary.warningCount} Alerta
                 </span>
               )}
               {summary.exceededCount > 0 && (
-                <span className="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md">
+                <span className="text-xs font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full">
                   {summary.exceededCount} Superados
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">
+            <p className="text-[11px] text-[#9BA1A6] mt-2">
               Control presupuestario activo
             </p>
           </div>
@@ -270,16 +268,16 @@ export const BudgetsView: React.FC = () => {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
         {/* Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button
             type="button"
             onClick={() => setFilterTab('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               filterTab === 'ALL'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#11181C] text-white'
+                : 'text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4]'
             }`}
           >
             Todos ({budgets.length})
@@ -287,10 +285,10 @@ export const BudgetsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setFilterTab('WARNING')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               filterTab === 'WARNING'
-                ? 'bg-amber-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-amber-700 hover:bg-amber-50'
+                ? 'bg-amber-600 text-white'
+                : 'text-[#687076] hover:text-amber-700 hover:bg-amber-50'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -299,10 +297,10 @@ export const BudgetsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setFilterTab('EXCEEDED')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               filterTab === 'EXCEEDED'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-rose-700 hover:bg-rose-50'
+                ? 'bg-rose-600 text-white'
+                : 'text-[#687076] hover:text-rose-700 hover:bg-rose-50'
             }`}
           >
             <AlertOctagon className="w-3.5 h-3.5" />
@@ -311,10 +309,10 @@ export const BudgetsView: React.FC = () => {
           <button
             type="button"
             onClick={() => setFilterTab('NORMAL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               filterTab === 'NORMAL'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
+                ? 'bg-[#A3F732] text-[#0F1705]'
+                : 'text-[#687076] hover:text-[#3F6212] hover:bg-[#ECFCCB]'
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
@@ -324,25 +322,22 @@ export const BudgetsView: React.FC = () => {
 
         {/* Search input */}
         <div className="relative min-w-[220px]">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#9BA1A6] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Buscar por categoría..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+            className="w-full pl-9 pr-3 py-2 text-xs bg-[#F6F8F7] border border-[#EAEDEB] rounded-full focus:outline-hidden focus:ring-2 focus:ring-[#A3F732]/50 focus:bg-white text-[#11181C]"
           />
         </div>
       </div>
 
       {/* Budgets Grid */}
       {loading ? (
-        <div className="py-20 text-center text-xs text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-600" />
-          Cargando tus presupuestos...
-        </div>
+        <BudgetsGridSkeleton />
       ) : filteredBudgets.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredBudgets.map((b) => (
             <BudgetCard
               key={b.id}
@@ -354,16 +349,16 @@ export const BudgetsView: React.FC = () => {
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-3xl p-10 border border-dashed border-slate-300 text-center max-w-md mx-auto space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+        <div className="bg-white rounded-3xl p-10 border border-dashed border-[#EAEDEB] text-center max-w-md mx-auto space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center mx-auto">
             <Target className="w-6 h-6" />
           </div>
-          <h3 className="text-sm font-bold text-slate-800">
+          <h3 className="text-sm font-bold text-[#11181C]">
             {budgets.length === 0
               ? 'No tienes presupuestos creados aún'
               : 'Ningún presupuesto coincide con los filtros'}
           </h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-[#687076] leading-relaxed">
             {budgets.length === 0
               ? 'Crea un presupuesto para tus categorías frecuentes (ej. Comida, Alquiler, Entretenimiento) para monitorear automáticamente tus gastos.'
               : 'Prueba cambiar los filtros seleccionados o el término de búsqueda.'}
@@ -372,7 +367,7 @@ export const BudgetsView: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
+              className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A3F732] text-[#0F1705] text-xs font-semibold hover:bg-[#92E81E] transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Establecer Primer Presupuesto</span>

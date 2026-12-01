@@ -78,8 +78,8 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
     if (savingsRate >= 20) {
       return {
         label: 'Salud Financiera Óptima',
-        color: 'text-emerald-700',
-        bg: 'bg-emerald-50 border-emerald-200',
+        color: 'text-[#3F6212]',
+        bg: 'bg-[#ECFCCB] border-[#A3F732]',
         desc: '¡Excelente! Cumples y superas la meta recomendada del 20% de ahorro e inversión.',
       };
     }
@@ -102,22 +102,22 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
   const status = getStatus();
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-6">
+    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] space-y-6">
       {/* Title */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <h3 className="font-bold text-base text-slate-900">
+            <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
+            <h3 className="font-bold text-base text-[#11181C]">
               Salud Financiera & Metodología 50/30/20
             </h3>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#687076] mt-0.5">
             Evaluación contra los estándares internacionales de finanzas personales
           </p>
         </div>
 
-        <div className={`px-3 py-1 rounded-xl text-xs font-bold border self-start sm:self-auto ${status.bg} ${status.color}`}>
+        <div className={`px-3 py-1 rounded-full text-xs font-bold border self-start sm:self-auto ${status.bg} ${status.color}`}>
           {status.label}
         </div>
       </div>
@@ -147,11 +147,11 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
               stroke="#f59e0b"
               strokeWidth={strokeWidth}
             />
-            {/* Green Zone: -108 to 0 deg (20 to 100%) */}
+            {/* Lime Zone: -108 to 0 deg (20 to 100%) */}
             <path
               d={createArc(-108, 0)}
               fill="none"
-              stroke="#10b981"
+              stroke="#A3F732"
               strokeWidth={strokeWidth}
               strokeLinecap="round"
             />
@@ -163,7 +163,7 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
               const y1 = cy + (radius - 12) * Math.sin(markerRad);
               const x2 = cx + (radius + 12) * Math.cos(markerRad);
               const y2 = cy + (radius + 12) * Math.sin(markerRad);
-              return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#0f172a" strokeWidth={2.5} />;
+              return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#11181C" strokeWidth={2.5} />;
             })()}
 
             {/* Needle */}
@@ -172,12 +172,12 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
               y1={cy}
               x2={needleTipX}
               y2={needleTipY}
-              stroke="#0f172a"
+              stroke="#11181C"
               strokeWidth={3}
               strokeLinecap="round"
             />
-            <circle cx={cx} cy={cy} r={7} fill="#0f172a" />
-            <circle cx={cx} cy={cy} r={3} fill="#ffffff" />
+            <circle cx={cx} cy={cy} r={7} fill="#11181C" />
+            <circle cx={cx} cy={cy} r={3} fill="#A3F732" />
 
             {/* Gauge Labels */}
             <text x={cx - radius} y={cy + 18} textAnchor="middle" className="text-[10px] fill-rose-600 font-bold font-mono">
@@ -186,7 +186,7 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
             <text x={cx - 30} y={cy - radius + 8} textAnchor="middle" className="text-[10px] fill-amber-700 font-bold font-mono">
               20% Meta
             </text>
-            <text x={cx + radius} y={cy + 18} textAnchor="middle" className="text-[10px] fill-emerald-700 font-bold font-mono">
+            <text x={cx + radius} y={cy + 18} textAnchor="middle" className="text-[10px] fill-[#16A34A] font-bold font-mono">
               100%
             </text>
           </svg>
@@ -194,14 +194,14 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
           {/* Value Display */}
           <div className="text-center mt-2">
             <div className="flex items-baseline justify-center gap-1">
-              <span className="text-3xl font-black font-mono tabular-nums text-slate-900">
+              <span className="text-3xl font-bold tabular-nums text-[#11181C]">
                 {savingsRate}%
               </span>
-              <span className="text-xs font-semibold text-slate-500">
+              <span className="text-xs font-semibold text-[#687076]">
                 tasa de ahorro
               </span>
             </div>
-            <p className="text-xs text-slate-500 mt-1 max-w-xs text-center">
+            <p className="text-xs text-[#687076] mt-1 max-w-xs text-center">
               {status.desc}
             </p>
           </div>
@@ -209,30 +209,30 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
 
         {/* 50/30/20 Framework Cards */}
         <div className="lg:col-span-7 space-y-3.5">
-          <div className="flex items-center justify-between text-xs text-slate-500 pb-1 border-b border-slate-100 font-medium">
+          <div className="flex items-center justify-between text-xs text-[#687076] pb-1.5 border-b border-[#EAEDEB] font-medium">
             <span>Regla 50/30/20: Tu presupuesto actual</span>
             <span className="font-mono tabular-nums">Base: {format(rule503020.baseIncome)}</span>
           </div>
 
           {/* 50% Needs */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div className="p-3.5 rounded-2xl bg-[#F6F8F7] border border-[#EAEDEB] space-y-2">
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-                <span className="font-bold text-slate-800">50% Necesidades Básicas</span>
-                <span className="text-[10px] text-slate-400 hidden sm:inline">(Vivienda, Servicios, Comida, Salud)</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-500" />
+                <span className="font-bold text-[#11181C]">50% Necesidades Básicas</span>
+                <span className="text-[10px] text-[#9BA1A6] hidden sm:inline">(Vivienda, Servicios, Comida, Salud)</span>
               </div>
-              <div className="font-mono tabular-nums text-right">
-                <span className="font-bold text-slate-900">{format(rule503020.needsAmount)}</span>
-                <span className={`ml-1.5 text-xs font-bold ${rule503020.needsPercentage <= 50 ? 'text-emerald-700' : 'text-amber-700'}`}>
+              <div className="tabular-nums text-right">
+                <span className="font-bold text-[#11181C]">{format(rule503020.needsAmount)}</span>
+                <span className={`ml-1.5 text-xs font-bold ${rule503020.needsPercentage <= 50 ? 'text-[#16A34A]' : 'text-amber-700'}`}>
                   {rule503020.needsPercentage}%
                 </span>
               </div>
             </div>
-            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-[#EAEDEB] rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  rule503020.needsPercentage <= 50 ? 'bg-blue-500' : 'bg-amber-500'
+                  rule503020.needsPercentage <= 50 ? 'bg-sky-500' : 'bg-amber-500'
                 }`}
                 style={{ width: `${Math.min(100, rule503020.needsPercentage)}%` }}
               />
@@ -240,24 +240,24 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
           </div>
 
           {/* 30% Wants */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div className="p-3.5 rounded-2xl bg-[#F6F8F7] border border-[#EAEDEB] space-y-2">
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
-                <span className="font-bold text-slate-800">30% Deseos & Estilo de Vida</span>
-                <span className="text-[10px] text-slate-400 hidden sm:inline">(Ocio, Compras, Salidas)</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#11181C]" />
+                <span className="font-bold text-[#11181C]">30% Deseos & Estilo de Vida</span>
+                <span className="text-[10px] text-[#9BA1A6] hidden sm:inline">(Ocio, Compras, Salidas)</span>
               </div>
-              <div className="font-mono tabular-nums text-right">
-                <span className="font-bold text-slate-900">{format(rule503020.wantsAmount)}</span>
-                <span className={`ml-1.5 text-xs font-bold ${rule503020.wantsPercentage <= 30 ? 'text-emerald-700' : 'text-rose-700'}`}>
+              <div className="tabular-nums text-right">
+                <span className="font-bold text-[#11181C]">{format(rule503020.wantsAmount)}</span>
+                <span className={`ml-1.5 text-xs font-bold ${rule503020.wantsPercentage <= 30 ? 'text-[#16A34A]' : 'text-rose-600'}`}>
                   {rule503020.wantsPercentage}%
                 </span>
               </div>
             </div>
-            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-[#EAEDEB] rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
-                  rule503020.wantsPercentage <= 30 ? 'bg-purple-500' : 'bg-rose-500'
+                  rule503020.wantsPercentage <= 30 ? 'bg-[#11181C]' : 'bg-rose-500'
                 }`}
                 style={{ width: `${Math.min(100, rule503020.wantsPercentage)}%` }}
               />
@@ -265,23 +265,23 @@ export const FinancialHealthGauge: React.FC<FinancialHealthGaugeProps> = ({
           </div>
 
           {/* 20% Savings */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+          <div className="p-3.5 rounded-2xl bg-[#F6F8F7] border border-[#EAEDEB] space-y-2">
             <div className="flex items-center justify-between text-xs">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                <span className="font-bold text-slate-800">20% Ahorro & Inversión</span>
-                <span className="text-[10px] text-slate-400 hidden sm:inline">(Superávit, Fondos, Futuro)</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#A3F732] border border-[#84CC16]" />
+                <span className="font-bold text-[#11181C]">20% Ahorro & Inversión</span>
+                <span className="text-[10px] text-[#9BA1A6] hidden sm:inline">(Superávit, Fondos, Futuro)</span>
               </div>
-              <div className="font-mono tabular-nums text-right">
-                <span className="font-bold text-slate-900">{format(rule503020.savingsAmount)}</span>
-                <span className={`ml-1.5 text-xs font-bold ${rule503020.savingsPercentage >= 20 ? 'text-emerald-700' : 'text-amber-700'}`}>
+              <div className="tabular-nums text-right">
+                <span className="font-bold text-[#11181C]">{format(rule503020.savingsAmount)}</span>
+                <span className={`ml-1.5 text-xs font-bold ${rule503020.savingsPercentage >= 20 ? 'text-[#16A34A]' : 'text-amber-700'}`}>
                   {rule503020.savingsPercentage}%
                 </span>
               </div>
             </div>
-            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div className="w-full h-2 bg-[#EAEDEB] rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                className="h-full rounded-full bg-[#A3F732] transition-all duration-500"
                 style={{ width: `${Math.min(100, rule503020.savingsPercentage)}%` }}
               />
             </div>

@@ -11,6 +11,7 @@ import {
   Edit2,
 } from 'lucide-react';
 import { DSBottomSheet, DSButton } from '../../../design-system';
+import { useCurrency } from '../../../shared/hooks/useCurrency';
 
 interface TransactionDetailModalProps {
   transaction: Transaction | null;
@@ -25,6 +26,8 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
   onClose,
   onEdit,
 }) => {
+  const { format } = useCurrency();
+
   if (!isOpen || !transaction) return null;
 
   const isIncome = transaction.type === 'INCOME';
@@ -51,8 +54,9 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
     <DSBottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title="Detalle del Movimiento"
-      maxHeight="65"
+      size="md"
+      maxHeight="90"
+      title="Detalle del movimiento"
       footer={
         onEdit && (
           <DSButton
@@ -67,96 +71,93 @@ export const TransactionDetailModal: React.FC<TransactionDetailModalProps> = ({
               onEdit(transaction);
             }}
           >
-            Editar Movimiento
+            Editar movimiento
           </DSButton>
         )
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-5">
         {/* Main Amount Card */}
-        <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-center">
-          <div className="inline-flex p-2 rounded-xl mb-2">
+        <div className="p-5 bg-[#F6F8F7] rounded-2xl border border-[#EAEDEB] text-center">
+          <div className="inline-flex mb-2.5">
             {isTransfer ? (
-              <div className="p-2 rounded-xl bg-blue-100 text-blue-700">
+              <div className="p-2.5 rounded-xl bg-sky-50 text-sky-600">
                 <ArrowLeftRight className="w-6 h-6" />
               </div>
             ) : isIncome ? (
-              <div className="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+              <div className="p-2.5 rounded-xl bg-[#ECFCCB] text-[#3F6212]">
                 <TrendingUp className="w-6 h-6" />
               </div>
             ) : (
-              <div className="p-2 rounded-xl bg-rose-100 text-rose-700">
+              <div className="p-2.5 rounded-xl bg-rose-50 text-rose-600">
                 <TrendingDown className="w-6 h-6" />
               </div>
             )}
           </div>
           <h4
-            className={`text-2xl font-bold font-mono tabular-nums tracking-tight ${
+            className={`text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight ${
               isTransfer
-                ? 'text-blue-700'
+                ? 'text-sky-600'
                 : isIncome
-                ? 'text-emerald-700'
-                : 'text-rose-700'
+                ? 'text-[#16A34A]'
+                : 'text-rose-600'
             }`}
           >
-            {isIncome ? '+' : isTransfer ? '⇄ ' : '-'} $
-            {transaction.amount.toLocaleString('es-ES', {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
+            {isIncome ? '+' : isTransfer ? '' : '-'}
+            {format(transaction.amount, transaction.account?.currency, { showCode: true })}
           </h4>
-          <p className="text-sm font-semibold text-slate-900 mt-1">
+          <p className="text-sm font-semibold text-[#11181C] mt-1.5">
             {transaction.description}
           </p>
         </div>
 
         {/* Metadata Details List */}
-        <div className="divide-y divide-slate-100 text-xs">
-          <div className="py-2.5 flex items-center justify-between">
-            <span className="text-slate-500 flex items-center gap-1.5">
-              <Tag className="w-4 h-4 text-slate-400" /> Categoría
+        <div className="divide-y divide-[#EAEDEB] text-xs">
+          <div className="py-3 flex items-center justify-between">
+            <span className="text-[#687076] flex items-center gap-2">
+              <Tag className="w-4 h-4 text-[#9BA1A6]" /> Categoría
             </span>
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-[#11181C]">
               {transaction.category?.name || 'General'}
             </span>
           </div>
 
-          <div className="py-2.5 flex items-center justify-between">
-            <span className="text-slate-500 flex items-center gap-1.5">
-              <CreditCard className="w-4 h-4 text-slate-400" /> Cuenta
+          <div className="py-3 flex items-center justify-between">
+            <span className="text-[#687076] flex items-center gap-2">
+              <CreditCard className="w-4 h-4 text-[#9BA1A6]" /> Cuenta
             </span>
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-[#11181C] text-right">
               {transaction.account?.name || 'Cuenta Principal'}
               {transaction.destinationAccount && (
-                <span className="text-blue-600 block text-right font-medium">
+                <span className="text-sky-600 block font-medium">
                   → {transaction.destinationAccount.name}
                 </span>
               )}
             </span>
           </div>
 
-          <div className="py-2.5 flex items-center justify-between">
-            <span className="text-slate-500 flex items-center gap-1.5">
-              <Calendar className="w-4 h-4 text-slate-400" /> Fecha
+          <div className="py-3 flex items-center justify-between">
+            <span className="text-[#687076] flex items-center gap-2">
+              <Calendar className="w-4 h-4 text-[#9BA1A6]" /> Fecha
             </span>
-            <span className="font-semibold text-slate-800 font-mono">
+            <span className="font-semibold text-[#11181C] tabular-nums">
               {transaction.date}
             </span>
           </div>
 
-          <div className="py-2.5 flex items-center justify-between">
-            <span className="text-slate-500 flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-slate-400" /> Método
+          <div className="py-3 flex items-center justify-between">
+            <span className="text-[#687076] flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#9BA1A6]" /> Método
             </span>
-            <span className="font-semibold text-slate-800">
+            <span className="font-semibold text-[#11181C]">
               {formatPaymentMethod(transaction.paymentMethod)}
             </span>
           </div>
 
           {transaction.notes && (
-            <div className="py-2.5">
-              <span className="text-slate-500 block mb-1">Notas:</span>
-              <p className="p-2.5 bg-slate-50 rounded-xl text-slate-700 italic text-xs leading-relaxed">
+            <div className="py-3">
+              <span className="text-[#687076] block mb-1.5">Notas</span>
+              <p className="p-3 bg-[#F6F8F7] border border-[#EAEDEB] rounded-xl text-[#11181C] text-xs leading-relaxed">
                 {transaction.notes}
               </p>
             </div>

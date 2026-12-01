@@ -1,6 +1,5 @@
 import React, { useEffect, ReactNode } from 'react';
 import { X } from 'lucide-react';
-import { dsTokens } from '../tokens';
 
 export interface DSModalProps {
   isOpen: boolean;
@@ -41,16 +40,16 @@ export const DSModal: React.FC<DSModalProps> = ({
 
   const maxWidthStyles = {
     sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
+    md: 'max-w-lg',
+    lg: 'max-w-xl',
     xl: 'max-w-2xl',
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#11181C]/45 backdrop-blur-xs transition-opacity"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -59,34 +58,34 @@ export const DSModal: React.FC<DSModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${maxWidthStyles[maxWidth]} bg-white ${dsTokens.radius.lg} shadow-xl border border-slate-200 z-10 flex flex-col max-h-[90vh] overflow-hidden`}
+        className={`relative w-full ${maxWidthStyles[maxWidth]} bg-white rounded-3xl shadow-2xl border border-[#EAEDEB] z-10 flex flex-col max-h-[90dvh] overflow-hidden animate-in fade-in zoom-in-95 duration-150`}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
-          <div>
-            <h2 className="text-base font-bold text-slate-900 tracking-tight">
+        <div className="px-6 sm:px-7 py-4 sm:py-5 border-b border-[#EAEDEB] flex items-center justify-between gap-4 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-lg font-extrabold text-[#11181C] tracking-tight truncate">
               {title}
             </h2>
             {subtitle && (
-              <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+              <p className="text-xs text-[#687076] mt-0.5 truncate">{subtitle}</p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-[#F6F8F7] hover:bg-[#EAEDEB] text-[#687076] hover:text-[#11181C] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             aria-label="Cerrar modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="px-6 py-5 overflow-y-auto flex-1">{children}</div>
+        <div className="px-6 sm:px-7 py-5 sm:py-6 overflow-y-auto flex-1">{children}</div>
 
         {/* Footer */}
         {footer && (
-          <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-3 shrink-0">
+          <div className="px-6 sm:px-7 py-4 bg-[#F6F8F7]/80 border-t border-[#EAEDEB] flex items-center justify-end gap-3 shrink-0">
             {footer}
           </div>
         )}

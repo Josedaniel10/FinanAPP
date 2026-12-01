@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { useUIStore, AppTab } from '../../stores/uiStore';
-import { Bell, ShieldCheck } from 'lucide-react';
+import { Bell, Mic, Wallet } from 'lucide-react';
 import { NotificationsModal } from './NotificationsModal';
 
 interface AppHeaderProps {
@@ -11,17 +11,17 @@ interface AppHeaderProps {
 
 export const AppHeader: React.FC<AppHeaderProps> = ({ onOpenProfile, onOpenVoiceAI }) => {
   const { user } = useAuth();
-  const { activeTab } = useUIStore();
+  const { activeTab, setActiveTab } = useUIStore();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
 
   const tabLabels: Record<AppTab, string> = {
-    dashboard: 'Inicio',
+    dashboard: 'Dashboard',
     history: 'Movimientos',
     accounts: 'Cuentas',
     categories: 'Categorías',
     budgets: 'Presupuestos',
     savings: 'Metas de Ahorro',
-    reports: 'Reportes & Analíticas',
+    reports: 'Reportes',
     admin: 'Administración',
     profile: 'Mi Perfil',
   };
@@ -30,101 +30,95 @@ export const AppHeader: React.FC<AppHeaderProps> = ({ onOpenProfile, onOpenVoice
 
   return (
     <>
-      {/* 
-        HEADER CONTAINER:
-        - On Mobile: Hidden when on 'dashboard' (since MobileDashboard has its own integrated curved hero header).
-                    Rendered for other tabs with Profile Avatar on Left, View Title in Center, Voice AI and Notification Bell on Right.
-        - On Desktop: Always displayed with breadcrumbs, role badge, voice AI button and user name.
-      */}
       <header
-        className={`sticky top-0 z-20 h-14 md:h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 items-center justify-between shadow-2xs select-none ${
+        className={`sticky top-0 z-30 shrink-0 h-14 md:h-16 bg-[#F6F8F7]/85 backdrop-blur-md items-center justify-between select-none ${
           activeTab === 'dashboard' ? 'hidden md:flex' : 'flex'
         }`}
       >
-        {/* MOBILE VIEW (md:hidden): Left Avatar, Center Title, Right Voice AI & Notifications */}
-        <div className="flex md:hidden items-center justify-between w-full gap-2">
-          {/* Left: Profile Avatar */}
+        {/* MOBILE VIEW (md:hidden) */}
+        <div className="flex md:hidden items-center justify-between w-full gap-2 px-4 sm:px-6">
           <button
             type="button"
             onClick={onOpenProfile}
-            className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 active:scale-95 transition-transform"
+            className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer"
             aria-label="Abrir mi perfil"
           >
-            <div className="w-8.5 h-8.5 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-bold text-xs flex items-center justify-center shadow-2xs ring-2 ring-emerald-500/20">
+            <div className="w-8.5 h-8.5 rounded-full bg-[#11181C] text-[#A3F732] font-bold text-xs flex items-center justify-center">
               {userInitial}
             </div>
           </button>
 
-          {/* Center: Title */}
-          <h2 className="text-sm font-bold text-slate-900 tracking-tight text-center truncate flex-1">
-            {tabLabels[activeTab] || 'FinanAPP'}
+          <h2 className="text-sm font-bold text-[#11181C] tracking-tight text-center truncate flex-1">
+            {tabLabels[activeTab] || 'Caudal'}
           </h2>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Right: Notifications Bell */}
+          <button
+            type="button"
+            onClick={() => setIsNotifOpen(true)}
+            className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 active:scale-95 transition-transform cursor-pointer"
+            aria-label="Ver notificaciones"
+          >
+            <div className="w-8.5 h-8.5 rounded-full bg-white border border-[#EAEDEB] text-[#11181C] flex items-center justify-center">
+              <Bell className="w-4 h-4" />
+            </div>
+          </button>
+        </div>
+
+        {/* DESKTOP VIEW: Minimalist Left Brand + Right Utilities (Navigation lives in Left Rail) */}
+        <div className="hidden md:flex items-center justify-between w-full gap-8 max-w-[1440px] mx-auto px-6 lg:px-8">
+          <button
+            type="button"
+            onClick={() => setActiveTab('dashboard')}
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer group"
+          >
+            <div className="w-9 h-9 rounded-xl bg-[#A3F732] text-[#0F1705] flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
+              <Wallet className="w-[18px] h-[18px] stroke-[2.2]" />
+            </div>
+            <span className="text-lg font-extrabold tracking-tight text-[#11181C]">
+              Caudal
+            </span>
+          </button>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenVoiceAI && (
+              <button
+                type="button"
+                onClick={onOpenVoiceAI}
+                title="Registro por voz"
+                aria-label="Registro por voz"
+                className="w-9 h-9 rounded-full bg-white border border-[#EAEDEB] hover:border-[#D7DDD9] text-[#11181C] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Mic className="w-4 h-4" />
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => setIsNotifOpen(true)}
-              className="w-10 h-10 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center shrink-0 active:scale-95 transition-transform"
+              title="Notificaciones"
               aria-label="Ver notificaciones"
+              className="w-9 h-9 rounded-full bg-white border border-[#EAEDEB] hover:border-[#D7DDD9] text-[#11181C] flex items-center justify-center transition-colors cursor-pointer"
             >
-              <div className="w-8.5 h-8.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center relative">
-                <Bell className="w-4 h-4" />
-              </div>
+              <Bell className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              title={user?.name || 'Mi Perfil'}
+              aria-label="Abrir mi perfil"
+              className={`w-9 h-9 rounded-full font-extrabold text-xs flex items-center justify-center transition-transform hover:scale-105 cursor-pointer ${
+                activeTab === 'profile'
+                  ? 'bg-[#A3F732] text-[#0F1705] ring-2 ring-[#11181C]'
+                  : 'bg-[#11181C] text-[#A3F732]'
+              }`}
+            >
+              {userInitial}
             </button>
           </div>
         </div>
-
-        {/* DESKTOP VIEW (hidden md:flex): Left Breadcrumb */}
-        <div className="hidden md:flex items-center gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-extrabold text-slate-900 tracking-tight leading-tight">
-                {tabLabels[activeTab] === 'Inicio' ? 'Dashboard' : tabLabels[activeTab] || 'FinanAPP'}
-              </h2>
-              {activeTab === 'admin' && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-md">
-                  <ShieldCheck className="w-3 h-3" /> Privilegios Admin
-                </span>
-              )}
-            </div>
-            <p className="text-[11px] text-slate-400">
-              Control patrimonial y gestión en tiempo real
-            </p>
-          </div>
-        </div>
-
-        {/* Desktop Right Controls (Profile) */}
-        <div className="hidden md:flex items-center gap-3">
-
-          {/* Desktop Profile Button */}
-          <button
-            type="button"
-            onClick={onOpenProfile}
-            className={`flex items-center gap-2.5 px-3 py-1.5 rounded-2xl border transition-all cursor-pointer group ${
-              activeTab === 'profile'
-                ? 'bg-emerald-50 border-emerald-300 ring-2 ring-emerald-500/20'
-                : 'bg-slate-50 hover:bg-slate-100 border-slate-200/80'
-            }`}
-            title="Ver mi perfil"
-            aria-label="Ver información de perfil"
-          >
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-emerald-600 to-teal-500 text-white font-bold text-xs flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-              {userInitial}
-            </div>
-            <div className="text-left">
-              <p className="text-xs font-bold text-slate-800 leading-tight group-hover:text-emerald-700 transition-colors">
-                {user?.name}
-              </p>
-              <p className="text-[10px] text-slate-400 leading-tight">
-                {user?.role === 'ADMIN' ? 'Administrador' : 'Usuario'}
-              </p>
-            </div>
-          </button>
-        </div>
       </header>
 
-      {/* Mobile Notifications Bottom Sheet Modal */}
       <NotificationsModal
         isOpen={isNotifOpen}
         onClose={() => setIsNotifOpen(false)}

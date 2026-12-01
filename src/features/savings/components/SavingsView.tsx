@@ -19,6 +19,7 @@ import {
 import { DSButton, DSChip, DSModal } from '../../../design-system';
 import { showToast } from '../../../stores/toastStore';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
+import { KpiCardsSkeleton, SavingsGridSkeleton } from '../../../shared/components/PageSkeletons';
 
 export const SavingsView: React.FC = () => {
   const { format, preferredCurrency } = useCurrency();
@@ -65,16 +66,10 @@ export const SavingsView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-700 mb-1">
-            <PiggyBank className="w-5 h-5" />
-            <span className="text-xs font-bold uppercase tracking-wider">
-              Objetivos & Futuro
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-[26px] font-bold text-[#11181C] tracking-tight">
             Metas de Ahorro
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-[#687076] mt-0.5">
             Define tus aspiraciones, programa aportes periódicos y monitorea tu progreso en tiempo real
           </p>
         </div>
@@ -82,7 +77,7 @@ export const SavingsView: React.FC = () => {
         <DSButton
           variant="primary"
           size="md"
-          className="min-h-[44px]"
+          className="min-h-[42px]"
           leftIcon={<Plus className="w-4 h-4" />}
           onClick={() => {
             setEditingGoal(null);
@@ -94,43 +89,47 @@ export const SavingsView: React.FC = () => {
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider">
+      {isLoading ? (
+        <KpiCardsSkeleton count={4} columnsClass="grid-cols-2 sm:grid-cols-4 gap-3.5" />
+      ) : (
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <p className="text-[11px] font-medium text-[#687076]">
             Total Ahorrado
           </p>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-emerald-700 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums text-[#16A34A] mt-1.5">
             {format(totalSaved)}
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <p className="text-[11px] font-medium text-[#687076]">
             Meta Total Acumulada
           </p>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums text-[#11181C] mt-1.5">
             {format(totalTarget)}
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-wider">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <p className="text-[11px] font-medium text-[#687076]">
             Progreso Global
           </p>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-blue-700 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums text-[#11181C] mt-1.5">
             {globalPercent}%
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] font-semibold text-purple-600 uppercase tracking-wider">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <p className="text-[11px] font-medium text-[#687076]">
             Metas Completadas
           </p>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-purple-700 mt-1">
-            {completedCount} <span className="text-xs text-slate-400 font-normal">/ {goals.length}</span>
+          <p className="text-xl sm:text-2xl font-bold tabular-nums text-[#11181C] mt-1.5">
+            {completedCount} <span className="text-xs text-[#9BA1A6] font-normal">/ {goals.length}</span>
           </p>
         </div>
       </div>
+      )}
 
       {/* Filter Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -150,30 +149,19 @@ export const SavingsView: React.FC = () => {
           label="Completadas"
           isActive={filter === 'COMPLETED'}
           onClick={() => setFilter('COMPLETED')}
-          icon={<CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}
+          icon={<CheckCircle2 className="w-3.5 h-3.5" />}
           count={completedCount}
         />
       </div>
 
       {/* Goals Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="bg-white p-5 rounded-3xl border border-slate-100 shadow-2xs animate-pulse space-y-3"
-            >
-              <div className="w-10 h-10 rounded-2xl bg-slate-200" />
-              <div className="h-5 bg-slate-200 rounded w-1/2" />
-              <div className="h-3 bg-slate-100 rounded w-full" />
-            </div>
-          ))}
-        </div>
+        <SavingsGridSkeleton />
       ) : filteredGoals.length === 0 ? (
-        <div className="p-10 text-center bg-white rounded-3xl border border-slate-200/90 my-4">
-          <PiggyBank className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <h3 className="text-base font-bold text-slate-800">No hay metas de ahorro aún</h3>
-          <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+        <div className="p-10 text-center bg-white rounded-3xl border border-[#EAEDEB] my-4">
+          <PiggyBank className="w-10 h-10 text-[#9BA1A6] mx-auto mb-2" />
+          <h3 className="text-base font-bold text-[#11181C]">No hay metas de ahorro aún</h3>
+          <p className="text-xs text-[#687076] mt-1 max-w-sm mx-auto">
             Comienza fijando tu primer objetivo financiero (como un fondo para emergencias o vacaciones) y visualiza tu progreso con cada aporte.
           </p>
           <div className="mt-4">

@@ -2,10 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { SavingsGoal } from '../services/savings.service';
 import { useAccountsQuery } from '../../accounts/hooks/useAccountsQuery';
 import { useContributeSavingsGoalMutation } from '../hooks/useSavingsQuery';
-import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
-import { PiggyBank, DollarSign, CreditCard, Sparkles, Check } from 'lucide-react';
+import { DSBottomSheet, DSButton, DSSelect, DSAlert } from '../../../design-system';
+import { CreditCard, Sparkles, Check } from 'lucide-react';
 import { showToast } from '../../../stores/toastStore';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
+import { formatMoney } from '../../../shared/constants/currencies';
 import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
 
 interface DepositModalProps {
@@ -19,7 +20,7 @@ export const DepositModal: React.FC<DepositModalProps> = ({
   onClose,
   goal,
 }) => {
-  const { format, preferredCurrency, currencySymbol } = useCurrency();
+  const { format, preferredCurrency } = useCurrency();
   const { data: accounts = [] } = useAccountsQuery();
   const contributeMutation = useContributeSavingsGoalMutation();
 
@@ -44,14 +45,16 @@ export const DepositModal: React.FC<DepositModalProps> = ({
 
   if (!goal) return null;
 
+  const selectedAccount = accounts.find((a) => a.id === selectedAccountId);
+  const activeCurrency =
+    shouldDeduct && selectedAccount ? selectedAccount.currency : preferredCurrency;
+
   const parsedAmount = parseFloat(amount) || 0;
   const newCurrentAmount = goal.currentAmount + parsedAmount;
   const remainingBefore = Math.max(0, goal.targetAmount - goal.currentAmount);
   const remainingAfter = Math.max(0, goal.targetAmount - newCurrentAmount);
   const percentBefore = Math.min(100, Math.round((goal.currentAmount / goal.targetAmount) * 100));
   const percentAfter = Math.min(100, Math.round((newCurrentAmount / goal.targetAmount) * 100));
-
-  const selectedAccount = accounts.find((a) => a.id === selectedAccountId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,7 +67,11 @@ export const DepositModal: React.FC<DepositModalProps> = ({
 
     if (shouldDeduct && selectedAccount && parsedAmount > selectedAccount.balance) {
       setError(
-        `Saldo insuficiente en ${selectedAccount.name}. Saldo disponible: ${selectedAccount.currency} $${selectedAccount.balance.toFixed(2)}`
+        `Saldo insuficiente en ${selectedAccount.name}. Disponible: ${formatMoney(
+          selectedAccount.balance,
+          selectedAccount.currency,
+          { showCode: true }
+        )}`
       );
       return;
     }
@@ -80,8 +87,8 @@ export const DepositModal: React.FC<DepositModalProps> = ({
         type: 'success',
         message:
           newCurrentAmount >= goal.targetAmount
-            ? `🎉 ¡Felicidades! Has completado tu meta "${goal.name}".`
-            : `¡Aporte de $${parsedAmount.toFixed(2)} registrado para "${goal.name}"!`,
+            ? `¡Felicidades! Has completado tu meta "${goal.name}".`
+            : `Aporte de ${formatMoney(parsedAmount, activeCurrency)} registrado para "${goal.name}".`,
       });
 
       onClose();
@@ -94,9 +101,10 @@ export const DepositModal: React.FC<DepositModalProps> = ({
     <DSBottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title="Aportar a Meta de Ahorro"
+      size="lg"
+      maxHeight="90"
+      title="Aportar a meta de ahorro"
       subtitle={`Meta: ${goal.name}`}
-      maxHeight="65"
       footer={
         <div className="flex gap-3">
           <DSButton
@@ -117,64 +125,70 @@ export const DepositModal: React.FC<DepositModalProps> = ({
             isLoading={contributeMutation.isPending}
             onClick={handleSubmit}
           >
-            Confirmar Aporte
+            Confirmar aporte
           </DSButton>
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && <DSAlert type="error" message={error} onClose={() => setError(null)} />}
 
         {/* Current Goal Progress Card */}
-        <div className="p-4 bg-slate-50 border border-slate-200/90 rounded-2xl">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
+        <div className="p-4 bg-[#F6F8F7] border border-[#EAEDEB] rounded-2xl">
+          <div className="flex items-center justify-between text-xs text-[#687076] mb-1">
             <span>Objetivo: {format(goal.targetAmount)}</span>
-            <span className="font-semibold text-slate-700">Faltan: {format(remainingBefore)}</span>
+            <span className="font-semibold text-[#11181C] tabular-nums">
+              Faltan: {format(remainingBefore)}
+            </span>
           </div>
 
-          <div className="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden my-2">
+          <div className="w-full h-2.5 bg-[#EAEDEB] rounded-full overflow-hidden my-2">
             <div
-              className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+              className="h-full bg-[#A3F732] rounded-full transition-all duration-300"
               style={{ width: `${percentBefore}%` }}
             />
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <span className="font-mono font-bold text-slate-900">
+            <span className="font-bold text-[#11181C] tabular-nums">
               {format(goal.currentAmount)} acumulados
             </span>
-            <span className="font-bold text-emerald-700">{percentBefore}% completado</span>
+            <span className="font-bold text-[#3F6212] tabular-nums">
+              {percentBefore}% completado
+            </span>
           </div>
         </div>
 
-        {/* Deposit Amount Input with live currency guidance */}
+        {/* Hero Country-Aware Deposit Amount Input */}
         <CurrencyAmountInput
-          label="Monto a Aportar"
+          label="Monto a aportar"
           value={amount}
           onChange={setAmount}
-          currency={preferredCurrency}
+          currency={activeCurrency}
+          allowPreferredCurrencySwitch={!shouldDeduct}
           min={0.01}
+          autoFocus
           required
         />
 
         {/* Option to deduct from an account */}
-        <div className="space-y-2">
+        <div className="space-y-3">
           <div
             onClick={() => setShouldDeduct(!shouldDeduct)}
-            className="flex items-center gap-3 p-3 rounded-2xl border border-slate-200/90 bg-white hover:bg-slate-50 transition-colors cursor-pointer select-none"
+            className="flex items-center gap-3.5 p-3.5 rounded-2xl border border-[#EAEDEB] bg-white hover:bg-[#F6F8F7] transition-colors cursor-pointer select-none"
           >
             <div
               className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
-                shouldDeduct ? 'bg-emerald-600 text-white' : 'border border-slate-300 bg-white'
+                shouldDeduct ? 'bg-[#A3F732] text-[#0F1705]' : 'border border-[#EAEDEB] bg-white'
               }`}
             >
               {shouldDeduct && <Check className="w-4 h-4 stroke-[3]" />}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-slate-900">
+              <p className="text-xs font-bold text-[#11181C]">
                 Descontar este monto de una cuenta financiera
               </p>
-              <p className="text-[11px] text-slate-500 mt-0.5">
+              <p className="text-[11px] text-[#687076] mt-0.5">
                 Resta el dinero de tu saldo disponible de forma automática.
               </p>
             </div>
@@ -182,14 +196,14 @@ export const DepositModal: React.FC<DepositModalProps> = ({
 
           {shouldDeduct && (
             <DSSelect
-              label="Cuenta Origen del Aporte"
+              label="Cuenta origen del aporte"
               value={selectedAccountId}
               onChange={(e) => setSelectedAccountId(e.target.value)}
               leftIcon={<CreditCard className="w-4 h-4" />}
             >
               {accounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
-                  {acc.name} ({acc.currency} ${acc.balance.toFixed(2)})
+                  {acc.name} ({formatMoney(acc.balance, acc.currency, { showCode: true })})
                 </option>
               ))}
             </DSSelect>
@@ -198,19 +212,21 @@ export const DepositModal: React.FC<DepositModalProps> = ({
 
         {/* Live Simulation Preview */}
         {parsedAmount > 0 && (
-          <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-2xl text-xs space-y-1.5">
-            <div className="flex items-center gap-1.5 font-bold text-emerald-900">
-              <Sparkles className="w-4 h-4 text-emerald-600" />
-              <span>Simulación de avance:</span>
+          <div className="p-3.5 bg-[#ECFCCB]/60 border border-[#A3F732] rounded-2xl text-xs space-y-1.5">
+            <div className="flex items-center gap-1.5 font-bold text-[#11181C]">
+              <Sparkles className="w-4 h-4 text-[#3F6212]" />
+              <span>Simulación de avance</span>
             </div>
-            <p className="text-emerald-800">
+            <p className="text-[#3F6212]">
               Tu ahorro aumentará a{' '}
-              <strong className="font-mono">{format(newCurrentAmount)}</strong> ({percentAfter}
-              % del objetivo).
+              <strong className="font-bold tabular-nums">
+                {formatMoney(newCurrentAmount, activeCurrency)}
+              </strong>{' '}
+              ({percentAfter}% del objetivo).
             </p>
             {remainingAfter === 0 && (
-              <p className="text-emerald-700 font-bold">
-                🎉 ¡Este aporte completará tu meta financiera al 100%!
+              <p className="text-[#11181C] font-bold">
+                ¡Este aporte completará tu meta financiera al 100%!
               </p>
             )}
           </div>

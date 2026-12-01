@@ -1,1 +1,69 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F6F8F7;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F3F5F4;
+  --color-border-hairline: #EAEDEB;
+
+  --color-ink: #11181C;
+  --color-ink-secondary: #687076;
+  --color-ink-muted: #9BA1A6;
+
+  --color-lime: #A3F732;
+  --color-lime-hover: #92E81E;
+  --color-lime-soft: #ECFCCB;
+  --color-lime-ink: #0F1705;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    overflow-x: clip;
+  }
+
+  html,
+  body {
+    background-color: #F6F8F7;
+    color: #11181C;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+.caudal-ambient-bg {
+  background-color: #F6F8F7;
+  background-image:
+    radial-gradient(ellipse 60% 42% at 14% 0%, rgba(163, 247, 50, 0.14), transparent 72%),
+    radial-gradient(ellipse 45% 32% at 88% 4%, rgba(163, 247, 50, 0.08), transparent 70%);
+}
+
+@keyframes caudal-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(90deg, #ECEFEF 25%, #F8FAF9 50%, #ECEFEF 75%);
+  background-size: 200% 100%;
+  animation: caudal-shimmer 1.6s ease-in-out infinite;
+}
+
+.skeleton-shimmer-dark {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.08) 25%,
+    rgba(255, 255, 255, 0.18) 50%,
+    rgba(255, 255, 255, 0.08) 75%
+  );
+  background-size: 200% 100%;
+  animation: caudal-shimmer 1.6s ease-in-out infinite;
+}

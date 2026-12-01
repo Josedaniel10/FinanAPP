@@ -30,8 +30,8 @@ export const Alert: React.FC<AlertProps> = ({
       icon: <Info className="w-5 h-5 text-blue-600 shrink-0" />,
     },
     success: {
-      container: 'bg-emerald-50 border-emerald-200 text-emerald-800',
-      icon: <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />,
+      container: 'bg-[#ECFCCB] border-[#A3F732]/60 text-[#0F1705]',
+      icon: <CheckCircle2 className="w-5 h-5 text-[#3F6212] shrink-0" />,
     },
   }[type];
 

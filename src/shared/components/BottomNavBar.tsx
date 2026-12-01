@@ -109,7 +109,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
       {/* FLOATING CAPSULE DOCK (Matches Reference Design in image_0354551a.png) */}
       <nav
         aria-label="Navegación móvil flotante"
-        className="fixed bottom-4 inset-x-0 z-40 max-w-[300px] xs:max-w-xs mx-auto bg-slate-950/92 text-white backdrop-blur-xl border border-white/15 rounded-full p-1.5 shadow-2xl flex items-center justify-around select-none mb-[env(safe-area-inset-bottom,0px)]"
+        className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[min(312px,calc(100vw-2rem))] bg-[#11181C]/95 text-white backdrop-blur-xl border border-white/10 rounded-full p-1.5 shadow-2xl flex items-center justify-around select-none mb-[env(safe-area-inset-bottom,0px)]"
       >
         {primaryTabs.map((item) => {
           const Icon = item.icon;
@@ -122,7 +122,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
               onClick={() => onSelectTab(item.id)}
               className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-white text-slate-950 shadow-md scale-105'
+                  ? 'bg-[#A3F732] text-[#0F1705] shadow-md scale-105'
                   : 'text-white/60 hover:text-white active:scale-95'
               }`}
               title={item.label}
@@ -139,7 +139,7 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
           onClick={() => setIsMoreMenuOpen(true)}
           className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center transition-all cursor-pointer ${
             isMoreActive
-              ? 'bg-white text-slate-950 shadow-md scale-105'
+              ? 'bg-[#A3F732] text-[#0F1705] shadow-md scale-105'
               : 'text-white/60 hover:text-white active:scale-95'
           }`}
           title="Más opciones"
@@ -155,14 +155,14 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
         onClose={() => setIsMoreMenuOpen(false)}
         title={
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-[#F3F5F4] text-[#11181C] flex items-center justify-center">
               <Grid className="w-4 h-4" />
             </div>
             <div>
-              <span className="text-base font-extrabold text-slate-900 block leading-tight">
-                Secciones de FinanAPP
+              <span className="text-base font-extrabold text-[#11181C] block leading-tight">
+                Secciones de Caudal
               </span>
-              <span className="text-[11px] text-slate-400 font-normal block">
+              <span className="text-[11px] text-[#687076] font-normal block">
                 Accesos directos a módulos financieros
               </span>
             </div>
@@ -181,31 +181,31 @@ export const BottomNavBar: React.FC<BottomNavBarProps> = ({
                 onClick={() => handleSelectMoreItem(item.id)}
                 className={`w-full p-3.5 rounded-2xl border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
                   isCurrent
-                    ? 'border-emerald-600 bg-emerald-50/70 text-emerald-950 shadow-2xs'
-                    : 'border-slate-100 hover:border-slate-200 bg-white hover:bg-slate-50 text-slate-800'
+                    ? 'border-[#11181C] bg-[#F6F8F7] text-[#11181C]'
+                    : 'border-[#EAEDEB] hover:border-[#D7DDD9] bg-white hover:bg-[#F6F8F7] text-[#11181C]'
                 }`}
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <div
                     className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                       isCurrent
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-100 text-slate-700'
+                        ? 'bg-[#11181C] text-[#A3F732]'
+                        : 'bg-[#F3F5F4] text-[#11181C]'
                     }`}
                   >
                     <Icon className="w-5 h-5" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900 leading-tight">
+                    <p className="text-xs font-bold text-[#11181C] leading-tight">
                       {item.label}
                     </p>
-                    <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                    <p className="text-[11px] text-[#687076] truncate mt-0.5">
                       {item.description}
                     </p>
                   </div>
                 </div>
 
-                <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                <ChevronRight className="w-4 h-4 text-[#9BA1A6] shrink-0" />
               </button>
             );
           })}

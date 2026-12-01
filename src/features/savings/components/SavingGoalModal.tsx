@@ -2,11 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { SavingsGoal, CreateSavingsGoalDto, savingsService } from '../services/savings.service';
 import { useAccountsQuery } from '../../accounts/hooks/useAccountsQuery';
 import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
-import { PiggyBank, Target, Calendar, DollarSign, CreditCard } from 'lucide-react';
+import { Target, Calendar, CreditCard } from 'lucide-react';
 import { showToast } from '../../../stores/toastStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { SAVINGS_KEYS } from '../hooks/useSavingsQuery';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
+import { formatMoney } from '../../../shared/constants/currencies';
 import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
 
 interface SavingGoalModalProps {
@@ -16,12 +17,12 @@ interface SavingGoalModalProps {
 }
 
 const PRESET_COLORS = [
-  '#059669', // Emerald
-  '#2563EB', // Blue
-  '#7C3AED', // Violet
-  '#D97706', // Amber
-  '#E11D48', // Rose
-  '#0D9488', // Teal
+  '#16A34A',
+  '#65A30D',
+  '#11181C',
+  '#0284C7',
+  '#D97706',
+  '#E11D48',
 ];
 
 export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
@@ -29,33 +30,36 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
   onClose,
   initialGoal,
 }) => {
-  const { preferredCurrency, currencySymbol } = useCurrency();
+  const { preferredCurrency } = useCurrency();
   const queryClient = useQueryClient();
   const { data: accounts = [] } = useAccountsQuery();
 
   const [name, setName] = useState('');
   const [targetAmount, setTargetAmount] = useState('');
-  const [currentAmount, setCurrentAmount] = useState('0');
+  const [currentAmount, setCurrentAmount] = useState('');
   const [targetDate, setTargetDate] = useState('');
-  const [color, setColor] = useState('#059669');
+  const [color, setColor] = useState('#16A34A');
   const [accountId, setAccountId] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const selectedAccount = accounts.find((a) => a.id === accountId);
+  const activeCurrency = selectedAccount?.currency || preferredCurrency;
 
   useEffect(() => {
     if (initialGoal) {
       setName(initialGoal.name);
       setTargetAmount(String(initialGoal.targetAmount));
-      setCurrentAmount(String(initialGoal.currentAmount || 0));
+      setCurrentAmount(initialGoal.currentAmount ? String(initialGoal.currentAmount) : '');
       setTargetDate(initialGoal.targetDate || '');
-      setColor(initialGoal.color || '#059669');
+      setColor(initialGoal.color || '#16A34A');
       setAccountId(initialGoal.accountId || '');
     } else {
       setName('');
       setTargetAmount('');
-      setCurrentAmount('0');
+      setCurrentAmount('');
       setTargetDate('');
-      setColor('#059669');
+      setColor('#16A34A');
       setAccountId('');
     }
     setError(null);
@@ -76,7 +80,7 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
       return;
     }
 
-    const parsedCurrent = parseFloat(currentAmount) || 0;
+    const parsedCurrent = currentAmount.trim() === '' ? 0 : parseFloat(currentAmount) || 0;
 
     setIsSubmitting(true);
     try {
@@ -116,9 +120,10 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
     <DSBottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={initialGoal ? 'Editar Meta de Ahorro' : 'Nueva Meta de Ahorro'}
-      subtitle="Define tus objetivos financieros a corto y largo plazo"
-      maxHeight="75"
+      size="xl"
+      maxHeight="90"
+      title={initialGoal ? 'Editar meta de ahorro' : 'Nueva meta de ahorro'}
+      subtitle="Define cuánto quieres reunir y haz seguimiento en tu moneda local"
       footer={
         <div className="flex gap-3">
           <DSButton
@@ -139,48 +144,50 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
             isLoading={isSubmitting}
             onClick={handleSubmit}
           >
-            {initialGoal ? 'Guardar Cambios' : 'Crear Meta'}
+            {initialGoal ? 'Guardar cambios' : 'Crear meta'}
           </DSButton>
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && <DSAlert type="error" message={error} onClose={() => setError(null)} />}
 
-        {/* Goal Name */}
         <DSInput
-          label="Nombre de la Meta"
+          label="Nombre de la meta"
           required
-          placeholder="Ej. Fondo de Emergencia, Vacaciones 2027, Laptop Nueva..."
+          placeholder="Ej. Fondo de emergencia, Vacaciones, Moto nueva..."
           value={name}
           onChange={(e) => setName(e.target.value)}
           leftIcon={<Target className="w-4 h-4" />}
         />
 
-        {/* Target Amount & Initial Amount */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <CurrencyAmountInput
-            label="Monto Objetivo"
-            value={targetAmount}
-            onChange={setTargetAmount}
-            currency={preferredCurrency}
-            min={0.01}
-            required
-          />
+        {/* Target Amount */}
+        <CurrencyAmountInput
+          label="Monto objetivo"
+          value={targetAmount}
+          onChange={setTargetAmount}
+          currency={activeCurrency}
+          allowPreferredCurrencySwitch={!selectedAccount}
+          min={0.01}
+          required
+        />
 
-          <CurrencyAmountInput
-            label={initialGoal ? 'Ahorro Actual' : 'Aporte Inicial'}
-            value={currentAmount}
-            onChange={setCurrentAmount}
-            currency={preferredCurrency}
-            min={0}
-          />
-        </div>
+        {/* Initial / Current Amount */}
+        <CurrencyAmountInput
+          label={initialGoal ? 'Ahorro actual' : 'Aporte inicial (opcional)'}
+          value={currentAmount}
+          onChange={setCurrentAmount}
+          currency={activeCurrency}
+          showPresets={false}
+          min={0}
+          required={false}
+          helperText="Si aún no has ahorrado para esta meta puedes dejarlo vacío."
+        />
 
         {/* Target Date & Linked Account */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <DSInput
-            label="Fecha Límite (Opcional)"
+            label="Fecha límite (opcional)"
             type="date"
             value={targetDate}
             onChange={(e) => setTargetDate(e.target.value)}
@@ -188,7 +195,7 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
           />
 
           <DSSelect
-            label="Cuenta Vinculada (Opcional)"
+            label="Cuenta vinculada (opcional)"
             value={accountId}
             onChange={(e) => setAccountId(e.target.value)}
             leftIcon={<CreditCard className="w-4 h-4" />}
@@ -196,7 +203,7 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
             <option value="">Ninguna cuenta específica</option>
             {accounts.map((acc) => (
               <option key={acc.id} value={acc.id}>
-                {acc.name} ({acc.currency} ${acc.balance.toFixed(2)})
+                {acc.name} ({formatMoney(acc.balance, acc.currency, { showCode: true })})
               </option>
             ))}
           </DSSelect>
@@ -204,8 +211,8 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
 
         {/* Color Palette Selector */}
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
-            Color Identificador
+          <label className="block text-xs font-semibold text-[#11181C] mb-2">
+            Color identificador
           </label>
           <div className="flex items-center gap-3">
             {PRESET_COLORS.map((c) => (
@@ -214,7 +221,7 @@ export const SavingGoalModal: React.FC<SavingGoalModalProps> = ({
                 type="button"
                 onClick={() => setColor(c)}
                 className={`w-9 h-9 rounded-full transition-transform cursor-pointer flex items-center justify-center ${
-                  color === c ? 'scale-110 ring-2 ring-offset-2 ring-slate-800' : 'hover:scale-105'
+                  color === c ? 'scale-110 ring-2 ring-offset-2 ring-[#11181C]' : 'hover:scale-105'
                 }`}
                 style={{ backgroundColor: c }}
                 aria-label={`Color ${c}`}

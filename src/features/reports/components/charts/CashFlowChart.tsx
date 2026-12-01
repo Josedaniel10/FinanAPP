@@ -166,17 +166,17 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
   const activePoint = hoveredIndex !== null && points[hoveredIndex] ? points[hoveredIndex] : null;
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] space-y-4">
       {/* Chart Header & Mode Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-emerald-600" />
-            <h3 className="font-bold text-base text-slate-900">
+            <TrendingUp className="w-4 h-4 text-[#16A34A]" />
+            <h3 className="font-bold text-base text-[#11181C]">
               Evolución y Flujo de Caja
             </h3>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#687076] mt-0.5">
             {isMultiMonth
               ? 'Análisis comparativo mensual de ingresos, gastos y ahorro'
               : 'Comportamiento diario de flujo monetario en el periodo seleccionado'}
@@ -184,20 +184,20 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
         </div>
 
         {/* View Mode Segmented Control */}
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+        <div className="flex items-center gap-1 bg-[#F3F5F4] p-1 rounded-full border border-[#EAEDEB] self-start sm:self-auto">
           <button
             type="button"
             onClick={() => {
               setChartMode('BARS');
               setHoveredIndex(null);
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               chartMode === 'BARS'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
-            <BarChart2 className="w-3.5 h-3.5 text-emerald-600" />
+            <BarChart2 className="w-3.5 h-3.5" />
             <span>Ingresos vs Gastos</span>
           </button>
 
@@ -207,13 +207,13 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
               setChartMode('SPLINE');
               setHoveredIndex(null);
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               chartMode === 'SPLINE'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
-            <Activity className="w-3.5 h-3.5 text-blue-600" />
+            <Activity className="w-3.5 h-3.5" />
             <span>Ahorro Neto</span>
           </button>
 
@@ -223,26 +223,26 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
               setChartMode('CUMULATIVE');
               setHoveredIndex(null);
             }}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               chartMode === 'CUMULATIVE'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
-            <Layers className="w-3.5 h-3.5 text-purple-600" />
+            <Layers className="w-3.5 h-3.5" />
             <span>Acumulado</span>
           </button>
         </div>
       </div>
 
       {/* Legend & Interactive Hover State Summary */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-slate-100 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#EAEDEB] text-xs">
         {/* Static Legend */}
-        <div className="flex items-center gap-4 text-slate-600 font-medium">
+        <div className="flex items-center gap-4 text-[#687076] font-medium">
           {chartMode === 'BARS' ? (
             <>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded-sm bg-emerald-500" />
+                <span className="w-3 h-3 rounded-sm bg-[#A3F732] border border-[#84CC16]" />
                 <span>Ingresos (+)</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -250,19 +250,19 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
                 <span>Gastos (-)</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-3 h-1 bg-blue-500 rounded-full" />
+                <span className="w-3 h-1 bg-[#11181C] rounded-full" />
                 <span>Ahorro Neto</span>
               </div>
             </>
           ) : chartMode === 'SPLINE' ? (
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-blue-500" />
+              <span className="w-3 h-3 rounded-full bg-[#11181C]" />
               <span>Curva de Ahorro / Superávit</span>
-              <span className="text-slate-400">· Línea punteada indica umbral $0</span>
+              <span className="text-[#9BA1A6]">· Línea punteada indica umbral $0</span>
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-purple-600" />
+              <span className="w-3 h-3 rounded-full bg-[#84CC16]" />
               <span>Crecimiento Acumulado del Capital</span>
             </div>
           )}
@@ -270,26 +270,26 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
 
         {/* Hover Highlight Badge */}
         {activePoint ? (
-          <div className="flex items-center gap-2 font-mono tabular-nums text-xs bg-slate-50 px-3 py-1 rounded-xl border border-slate-200">
-            <span className="font-sans font-bold text-slate-800">{activePoint.label}:</span>
+          <div className="flex items-center gap-2 tabular-nums text-xs bg-[#F6F8F7] px-3 py-1 rounded-full border border-[#EAEDEB]">
+            <span className="font-bold text-[#11181C]">{activePoint.label}:</span>
             {chartMode === 'CUMULATIVE' ? (
-              <span className={activePoint.cumulativeSavings! >= 0 ? 'text-purple-700 font-bold' : 'text-rose-600 font-bold'}>
+              <span className={activePoint.cumulativeSavings! >= 0 ? 'text-[#16A34A] font-bold' : 'text-rose-600 font-bold'}>
                 Acumulado: {format(activePoint.cumulativeSavings ?? 0)}
               </span>
             ) : (
               <>
-                <span className="text-emerald-600 font-bold">+{format(activePoint.income)}</span>
-                <span className="text-slate-300">|</span>
+                <span className="text-[#16A34A] font-bold">+{format(activePoint.income)}</span>
+                <span className="text-[#D8DFDC]">|</span>
                 <span className="text-rose-600 font-bold">-{format(activePoint.expense)}</span>
-                <span className="text-slate-300">|</span>
-                <span className={activePoint.net >= 0 ? 'text-blue-600 font-bold' : 'text-rose-600 font-bold'}>
+                <span className="text-[#D8DFDC]">|</span>
+                <span className={activePoint.net >= 0 ? 'text-[#11181C] font-bold' : 'text-rose-600 font-bold'}>
                   Neto: {format(activePoint.net)}
                 </span>
               </>
             )}
           </div>
         ) : (
-          <span className="text-slate-400 text-[11px] hidden sm:inline">
+          <span className="text-[#9BA1A6] text-[11px] hidden sm:inline">
             Pasa el cursor o presiona cualquier punto para ver detalles
           </span>
         )}
@@ -297,8 +297,8 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
 
       {/* SVG Canvas Area */}
       {points.length === 0 ? (
-        <div className="h-64 flex flex-col items-center justify-center text-slate-400 text-xs border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-          <Info className="w-6 h-6 mb-1 text-slate-300" />
+        <div className="h-64 flex flex-col items-center justify-center text-[#9BA1A6] text-xs border border-dashed border-[#EAEDEB] rounded-2xl bg-[#F6F8F7]/60">
+          <Info className="w-6 h-6 mb-1 text-[#9BA1A6]" />
           <span>No hay movimientos registrados para graficar en este periodo</span>
         </div>
       ) : (
@@ -310,23 +310,23 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
           >
             <defs>
               <linearGradient id="splineGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.32" />
-                <stop offset="90%" stopColor="#3b82f6" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#11181C" stopOpacity="0.18" />
+                <stop offset="90%" stopColor="#11181C" stopOpacity="0.01" />
               </linearGradient>
 
               <linearGradient id="cumulativeGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#9333ea" stopOpacity="0.35" />
-                <stop offset="90%" stopColor="#9333ea" stopOpacity="0.03" />
+                <stop offset="0%" stopColor="#A3F732" stopOpacity="0.45" />
+                <stop offset="90%" stopColor="#A3F732" stopOpacity="0.03" />
               </linearGradient>
 
               <linearGradient id="incomeBarGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#10b981" />
-                <stop offset="100%" stopColor="#059669" />
+                <stop offset="0%" stopColor="#A3F732" />
+                <stop offset="100%" stopColor="#84CC16" />
               </linearGradient>
 
               <linearGradient id="expenseBarGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#f43f5e" />
-                <stop offset="100%" stopColor="#e11d48" />
+                <stop offset="0%" stopColor="#FB7185" />
+                <stop offset="100%" stopColor="#E11D48" />
               </linearGradient>
             </defs>
 
@@ -433,7 +433,7 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
                         cx={centerX}
                         cy={getY(p.net)}
                         r={isHovered ? 5 : 3.5}
-                        fill="#3b82f6"
+                        fill="#11181C"
                         stroke="#ffffff"
                         strokeWidth={1.5}
                       />
@@ -452,7 +452,7 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
                 <path
                   d={splineLinePath}
                   fill="none"
-                  stroke="#3b82f6"
+                  stroke="#11181C"
                   strokeWidth="2.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -475,7 +475,7 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
                         cx={cx}
                         cy={cy}
                         r={isHovered ? 6 : 4}
-                        fill={p.net >= 0 ? '#3b82f6' : '#ef4444'}
+                        fill={p.net >= 0 ? '#11181C' : '#E11D48'}
                         stroke="#ffffff"
                         strokeWidth={2}
                         className="transition-all duration-150"
@@ -493,7 +493,7 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
                 <path
                   d={splineLinePath}
                   fill="none"
-                  stroke="#9333ea"
+                  stroke="#65A30D"
                   strokeWidth="3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -514,8 +514,8 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
                         cx={cx}
                         cy={cy}
                         r={isHovered ? 6.5 : 4}
-                        fill="#9333ea"
-                        stroke="#ffffff"
+                        fill="#11181C"
+                        stroke="#A3F732"
                         strokeWidth={2}
                       />
                     </g>

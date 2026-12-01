@@ -1,11 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Account, AccountType, CreateAccountDto } from '../services/account.service';
 import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
-import { CreditCard, DollarSign, Tag, Check, Star } from 'lucide-react';
+import { CreditCard, Check, Star } from 'lucide-react';
 import { showToast } from '../../../stores/toastStore';
-
 import { useCurrency } from '../../../shared/hooks/useCurrency';
-import { POPULAR_CURRENCIES, getCurrencyInfo } from '../../../shared/constants/currencies';
 import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
 
 interface AccountModalProps {
@@ -34,7 +32,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
   const [name, setName] = useState('');
   const [type, setType] = useState<AccountType>('CASH');
   const [currency, setCurrency] = useState(preferredCurrency);
-  const [balance, setBalance] = useState('0.00');
+  const [balance, setBalance] = useState('');
   const [isDefault, setIsDefault] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,7 +48,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       setName('');
       setType('CASH');
       setCurrency(preferredCurrency);
-      setBalance('0.00');
+      setBalance('');
       setIsDefault(false);
     }
     setError(null);
@@ -65,7 +63,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
       return;
     }
 
-    const parsedBalance = parseFloat(balance);
+    const parsedBalance = balance.trim() === '' ? 0 : parseFloat(balance);
     if (isNaN(parsedBalance)) {
       setError('Por favor ingresa un saldo numérico válido.');
       return;
@@ -102,9 +100,10 @@ export const AccountModal: React.FC<AccountModalProps> = ({
     <DSBottomSheet
       isOpen={isOpen}
       onClose={onClose}
-      title={initialAccount ? 'Editar Cuenta Financiera' : 'Nueva Cuenta Financiera'}
-      subtitle="Administración de cuentas bancarias, efectivo, tarjetas y divisas"
-      maxHeight="75"
+      size="lg"
+      maxHeight="90"
+      title={initialAccount ? 'Editar cuenta' : 'Nueva cuenta financiera'}
+      subtitle="Elige el país o divisa directamente en el campo de saldo"
       footer={
         <div className="flex gap-3">
           <DSButton
@@ -125,78 +124,66 @@ export const AccountModal: React.FC<AccountModalProps> = ({
             isLoading={isSubmitting}
             onClick={handleSubmit}
           >
-            {initialAccount ? 'Guardar Cambios' : 'Crear Cuenta'}
+            {initialAccount ? 'Guardar cambios' : 'Crear cuenta'}
           </DSButton>
         </div>
       }
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-5">
         {error && <DSAlert type="error" message={error} onClose={() => setError(null)} />}
 
-        {/* Account Name */}
-        <DSInput
-          label="Nombre de la Cuenta"
-          required
-          placeholder="Ej. Billetera Personal, Cuenta Nómina, BBVA Ahorros..."
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          leftIcon={<CreditCard className="w-4 h-4" />}
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <DSInput
+            label="Nombre de la cuenta"
+            required
+            placeholder="Ej. Nequi, Bancolombia, Efectivo..."
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            leftIcon={<CreditCard className="w-4 h-4" />}
+          />
 
-        {/* Account Type */}
-        <DSSelect
-          label="Tipo de Cuenta"
-          value={type}
-          onChange={(e) => setType(e.target.value as AccountType)}
-        >
-          {Object.entries(ACCOUNT_TYPE_LABELS).map(([val, label]) => (
-            <option key={val} value={val}>
-              {label}
-            </option>
-          ))}
-        </DSSelect>
-
-        {/* Currency & Initial Balance */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <DSSelect
-            label="Moneda (Divisa)"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value)}
+            label="Tipo de cuenta"
+            value={type}
+            onChange={(e) => setType(e.target.value as AccountType)}
           >
-            {POPULAR_CURRENCIES.map((curr) => (
-              <option key={curr.code} value={curr.code}>
-                {curr.flag} {curr.code} - {curr.name} ({curr.symbol})
+            {Object.entries(ACCOUNT_TYPE_LABELS).map(([val, label]) => (
+              <option key={val} value={val}>
+                {label}
               </option>
             ))}
           </DSSelect>
-
-          <CurrencyAmountInput
-            label={initialAccount ? 'Saldo Actual' : 'Saldo Inicial'}
-            value={balance}
-            onChange={setBalance}
-            currency={currency}
-            required
-          />
         </div>
 
-        {/* Default Account Checkbox with 48x48 touch hit target */}
+        {/* Hero Country-Aware Balance Input with Inline Country Picker */}
+        <CurrencyAmountInput
+          label={initialAccount ? 'Saldo actual' : 'Saldo inicial'}
+          value={balance}
+          onChange={setBalance}
+          currency={currency}
+          onCurrencyChange={setCurrency}
+          required={false}
+          helperText="Toca el botón de divisa para elegir tu país. Si inicias en cero puedes dejarlo vacío."
+        />
+
+        {/* Default Account Checkbox */}
         <div
           onClick={() => setIsDefault(!isDefault)}
-          className="flex items-center gap-3 p-3 rounded-2xl border border-slate-200/90 bg-slate-50/60 hover:bg-slate-100/70 transition-colors cursor-pointer select-none"
+          className="flex items-center gap-3.5 p-4 rounded-2xl border border-[#EAEDEB] bg-[#F6F8F7] hover:bg-[#F3F5F4] transition-colors cursor-pointer select-none"
         >
           <div
             className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors shrink-0 ${
-              isDefault ? 'bg-emerald-600 text-white' : 'border border-slate-300 bg-white'
+              isDefault ? 'bg-[#A3F732] text-[#0F1705]' : 'border border-[#EAEDEB] bg-white'
             }`}
           >
             {isDefault && <Check className="w-4 h-4 stroke-[3]" />}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-              <span>Cuenta Predeterminada</span>
+            <p className="text-xs font-bold text-[#11181C] flex items-center gap-1.5">
+              <span>Usar como cuenta predeterminada</span>
               {isDefault && <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />}
             </p>
-            <p className="text-[11px] text-slate-500 mt-0.5">
+            <p className="text-[11px] text-[#687076] mt-0.5">
               Se seleccionará automáticamente al registrar nuevos movimientos rápidos.
             </p>
           </div>

@@ -12,11 +12,11 @@ import {
   TrendingUp,
   TrendingDown,
   ArrowLeftRight,
-  DollarSign,
   Calendar,
   Tag,
   CreditCard,
   Plus,
+  Mic,
 } from 'lucide-react';
 import { CategoryModal } from '../../categories/components/CategoryModal';
 import { categoryService } from '../../categories/services/category.service';
@@ -24,7 +24,7 @@ import { CreateCategoryPayload } from '../../categories/types';
 import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
 import { showToast } from '../../../stores/toastStore';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
-import { getCurrencyInfo } from '../../../shared/constants/currencies';
+import { formatMoney } from '../../../shared/constants/currencies';
 import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
 
 interface TransactionModalProps {
@@ -68,8 +68,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const selectedAccount = accounts.find((a) => a.id === accountId);
+  const destinationAccount = accounts.find((a) => a.id === destinationAccountId);
   const activeCurrency = selectedAccount?.currency || preferredCurrency;
-  const activeSymbol = getCurrencyInfo(activeCurrency).symbol;
+  const isMultiCurrencyTransfer =
+    type === 'TRANSFER' &&
+    selectedAccount &&
+    destinationAccount &&
+    selectedAccount.currency !== destinationAccount.currency;
 
   useEffect(() => {
     setLocalCategories(initialCategories);
@@ -206,9 +211,10 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
       <DSBottomSheet
         isOpen={isOpen}
         onClose={onClose}
-        title={initialTransaction ? 'Editar Movimiento' : 'Nuevo Movimiento'}
-        subtitle="Registro táctil rápido de ingresos, gastos y transferencias"
-        maxHeight="75"
+        size="xl"
+        maxHeight="90"
+        title={initialTransaction ? 'Editar movimiento' : 'Nuevo movimiento'}
+        subtitle="Registra un ingreso, gasto o transferencia entre tus cuentas"
         footer={
           <div className="flex gap-3">
             <DSButton
@@ -229,113 +235,140 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
               onClick={handleSubmit}
               className="flex-1 min-h-[48px]"
             >
-              {initialTransaction ? 'Guardar Cambios' : 'Registrar'}
+              {initialTransaction ? 'Guardar cambios' : 'Registrar movimiento'}
             </DSButton>
           </div>
         }
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           {error && <DSAlert type="error" message={error} onClose={() => setError(null)} />}
 
-          {/* Quick Voice AI fill shortcut */}
-          {!initialTransaction && onOpenVoiceAI && (
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                onOpenVoiceAI();
-              }}
-              className="w-full p-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200 hover:border-emerald-300 text-emerald-900 text-xs font-bold flex items-center justify-between cursor-pointer active:scale-[0.99] transition-all shadow-2xs group"
-            >
-              <div className="flex items-center gap-2">
-                <span className="text-base group-hover:scale-110 transition-transform">🎙️</span>
-                <span>¿Prefieres hablar? Rellenar con IA por Voz</span>
-              </div>
-              <span className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2 py-1 rounded-lg shadow-xs">
-                Abrir Voz →
-              </span>
-            </button>
-          )}
+          {/* Type Selector + Optional Voice AI Trigger */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div className="flex-1 p-1 bg-[#F3F5F4] border border-[#EAEDEB] rounded-2xl grid grid-cols-3 gap-1">
+              <button
+                type="button"
+                onClick={() => setType('EXPENSE')}
+                className={`min-h-[42px] flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  type === 'EXPENSE'
+                    ? 'bg-rose-600 text-white shadow-xs'
+                    : 'text-[#687076] hover:text-[#11181C]'
+                }`}
+              >
+                <TrendingDown className="w-4 h-4" />
+                <span>Gasto</span>
+              </button>
 
-          {/* Type Selector (Horizontal Segmented Buttons with 44px min height) */}
-          <div className="p-1 bg-slate-100 rounded-2xl grid grid-cols-3 gap-1">
-            <button
-              type="button"
-              onClick={() => setType('EXPENSE')}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                type === 'EXPENSE'
-                  ? 'bg-rose-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <TrendingDown className="w-4 h-4" />
-              <span>Gasto</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setType('INCOME')}
+                className={`min-h-[42px] flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  type === 'INCOME'
+                    ? 'bg-[#A3F732] text-[#0F1705] shadow-xs'
+                    : 'text-[#687076] hover:text-[#11181C]'
+                }`}
+              >
+                <TrendingUp className="w-4 h-4" />
+                <span>Ingreso</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => setType('INCOME')}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                type === 'INCOME'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <TrendingUp className="w-4 h-4" />
-              <span>Ingreso</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setType('TRANSFER')}
+                className={`min-h-[42px] flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                  type === 'TRANSFER'
+                    ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                    : 'text-[#687076] hover:text-[#11181C]'
+                }`}
+              >
+                <ArrowLeftRight className="w-4 h-4" />
+                <span>Transferir</span>
+              </button>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => setType('TRANSFER')}
-              className={`min-h-[44px] flex items-center justify-center gap-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                type === 'TRANSFER'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <ArrowLeftRight className="w-4 h-4" />
-              <span>Transferir</span>
-            </button>
+            {!initialTransaction && onOpenVoiceAI && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenVoiceAI();
+                }}
+                className="min-h-[48px] px-4 rounded-2xl bg-[#11181C] hover:bg-[#1E272C] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors shrink-0"
+              >
+                <Mic className="w-4 h-4 text-[#A3F732]" />
+                <span>Dictar con IA</span>
+              </button>
+            )}
           </div>
 
-          {/* Amount Input with live currency guidance */}
+          {/* Country-Aware Hero Amount Input */}
           <CurrencyAmountInput
             label="Monto"
             value={amount}
             onChange={setAmount}
             currency={activeCurrency}
+            allowPreferredCurrencySwitch={!selectedAccount}
             min={0.01}
+            autoFocus={!initialTransaction}
             required
           />
 
-          {/* Description */}
-          <DSInput
-            label="Descripción"
-            required
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Ej. Supermercado, Alquiler, Salario..."
-          />
+          {/* Description & Category */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+            <DSInput
+              label="Descripción"
+              required
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Ej. Supermercado, Alquiler, Salario..."
+            />
 
-          {/* Accounts: Origin and optional Destination for Transfer */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-xs font-semibold text-[#11181C]">
+                  Categoría <span className="text-rose-500">*</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setIsCategoryModalOpen(true)}
+                  className="text-[11px] text-[#3F6212] hover:text-[#11181C] font-bold inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full cursor-pointer bg-[#ECFCCB] hover:bg-[#A3F732]/60 transition-colors"
+                >
+                  <Plus className="w-3 h-3" /> Nueva
+                </button>
+              </div>
+              <DSSelect
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                leftIcon={<Tag className="w-4 h-4" />}
+              >
+                <option value="">Seleccionar categoría...</option>
+                {availableCategories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.name}
+                  </option>
+                ))}
+              </DSSelect>
+            </div>
+          </div>
+
+          {/* Accounts */}
+          <div className={`grid grid-cols-1 ${type === 'TRANSFER' ? 'sm:grid-cols-2' : ''} gap-4`}>
             <DSSelect
-              label={type === 'TRANSFER' ? 'Cuenta Origen' : 'Cuenta'}
+              label={type === 'TRANSFER' ? 'Cuenta origen' : 'Cuenta'}
               value={accountId}
               onChange={(e) => setAccountId(e.target.value)}
               leftIcon={<CreditCard className="w-4 h-4" />}
             >
               {accounts.map((acc) => (
                 <option key={acc.id} value={acc.id}>
-                  {acc.name} ({acc.currency} {acc.balance.toFixed(2)})
+                  {acc.name} ({formatMoney(acc.balance, acc.currency, { showCode: true })})
                 </option>
               ))}
             </DSSelect>
 
             {type === 'TRANSFER' && (
               <DSSelect
-                label="Cuenta Destino"
+                label="Cuenta destino"
                 value={destinationAccountId}
                 onChange={(e) => setDestinationAccountId(e.target.value)}
                 leftIcon={<ArrowLeftRight className="w-4 h-4" />}
@@ -345,43 +378,27 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
                   .filter((a) => a.id !== accountId)
                   .map((acc) => (
                     <option key={acc.id} value={acc.id}>
-                      {acc.name} ({acc.currency} {acc.balance.toFixed(2)})
+                      {acc.name} ({formatMoney(acc.balance, acc.currency, { showCode: true })})
                     </option>
                   ))}
               </DSSelect>
             )}
           </div>
 
-          {/* Category Selector with Inline Quick Add Button */}
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-slate-700">
-                Categoría
-              </label>
-              <button
-                type="button"
-                onClick={() => setIsCategoryModalOpen(true)}
-                className="text-xs text-emerald-600 hover:text-emerald-700 font-semibold flex items-center gap-1 min-h-[36px] px-2 rounded-lg cursor-pointer hover:bg-emerald-50"
-              >
-                <Plus className="w-3.5 h-3.5" /> Nueva
-              </button>
-            </div>
-            <DSSelect
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              leftIcon={<Tag className="w-4 h-4" />}
-            >
-              <option value="">Seleccionar categoría...</option>
-              {availableCategories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </DSSelect>
-          </div>
+          {isMultiCurrencyTransfer && destinationAccount && (
+            <CurrencyAmountInput
+              label={`Monto recibido en ${destinationAccount.name}`}
+              value={destinationAmount}
+              onChange={setDestinationAmount}
+              currency={destinationAccount.currency}
+              showPresets={false}
+              min={0.01}
+              required={false}
+            />
+          )}
 
           {/* Date & Payment Method */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <DSInput
               label="Fecha"
               type="date"
@@ -391,13 +408,13 @@ export const TransactionModal: React.FC<TransactionModalProps> = ({
             />
 
             <DSSelect
-              label="Método de Pago"
+              label="Método de pago"
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value as PaymentMethodType)}
             >
               <option value="CASH">Efectivo</option>
-              <option value="DEBIT_CARD">Tarjeta de Débito</option>
-              <option value="CREDIT_CARD">Tarjeta de Crédito</option>
+              <option value="DEBIT_CARD">Tarjeta de débito</option>
+              <option value="CREDIT_CARD">Tarjeta de crédito</option>
               <option value="TRANSFER">Transferencia</option>
               <option value="OTHER">Otro</option>
             </DSSelect>

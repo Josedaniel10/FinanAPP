@@ -153,7 +153,7 @@ export const reportService = {
 
         // Category breakdown for expenses
         const catName = tx.category?.name || 'General';
-        const catColor = tx.category?.color || '#059669';
+        const catColor = tx.category?.color || '#16A34A';
         const catData = catMap.get(catName) || {
           categoryName: catName,
           categoryColor: catColor,
@@ -363,7 +363,7 @@ export const reportService = {
     const todayStr = new Date().toISOString().split('T')[0];
 
     link.setAttribute('href', url);
-    link.setAttribute('download', `${fileNamePrefix}_finanapp_${todayStr}.csv`);
+    link.setAttribute('download', `${fileNamePrefix}_caudal_${todayStr}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -389,19 +389,22 @@ export const reportService = {
       format: 'a4',
     });
 
-    const primaryColor = [5, 150, 105]; // #059669 emerald
-    const darkColor = [15, 23, 42]; // #0f172a slate-900
-    const grayColor = [100, 116, 139]; // #64748b slate-500
+    const primaryColor = [17, 24, 28]; // #11181C Obsidian
+    const limeColor = [163, 247, 50]; // #A3F732 Electric Lime
+    const darkColor = [17, 24, 28]; // #11181C
+    const grayColor = [104, 112, 118]; // #687076
 
     // Header Accent Bar
     doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
-    doc.rect(0, 0, 210, 8, 'F');
+    doc.rect(0, 0, 210, 6, 'F');
+    doc.setFillColor(limeColor[0], limeColor[1], limeColor[2]);
+    doc.rect(0, 6, 210, 2, 'F');
 
     // Header Title
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(20);
     doc.setTextColor(darkColor[0], darkColor[1], darkColor[2]);
-    doc.text('FinanAPP', 14, 20);
+    doc.text('Caudal', 14, 20);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
@@ -415,7 +418,7 @@ export const reportService = {
     doc.text(`Usuario: ${user?.name || 'Usuario'} (${user?.email || 'N/A'})`, 196, 28, { align: 'right' });
 
     // Decorative line
-    doc.setDrawColor(226, 232, 240);
+    doc.setDrawColor(234, 237, 235);
     doc.setLineWidth(0.4);
     doc.line(14, 32, 196, 32);
 
@@ -437,14 +440,14 @@ export const reportService = {
       ]],
       theme: 'grid',
       headStyles: {
-        fillColor: [241, 245, 249],
-        textColor: [51, 65, 85],
+        fillColor: [246, 248, 247],
+        textColor: [17, 24, 28],
         fontStyle: 'bold',
         fontSize: 8,
         halign: 'center',
       },
       bodyStyles: {
-        textColor: [15, 23, 42],
+        textColor: [17, 24, 28],
         fontSize: 8.5,
         fontStyle: 'bold',
         halign: 'center',
@@ -474,8 +477,8 @@ export const reportService = {
         body: catRows,
         theme: 'striped',
         headStyles: {
-          fillColor: [5, 150, 105],
-          textColor: [255, 255, 255],
+          fillColor: [17, 24, 28],
+          textColor: [163, 247, 50],
           fontStyle: 'bold',
           fontSize: 7.5,
         },
@@ -597,7 +600,7 @@ export const reportService = {
         doc.setFontSize(7.5);
         doc.setTextColor(148, 163, 184);
         doc.text(
-          `FinanAPP © ${new Date().getFullYear()} • Documento Contable de Uso Personal • Página ${data.pageNumber} de ${pageCount}`,
+          `Caudal © ${new Date().getFullYear()} • Documento Contable de Uso Personal • Página ${data.pageNumber} de ${pageCount}`,
           105,
           290,
           { align: 'center' }

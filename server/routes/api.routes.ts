@@ -18,7 +18,7 @@ apiRouter.get('/health', (_req, res) => {
   res.json({
     status: 'ok',
     database: isAtlasConnected ? 'MongoDB Atlas (Conectado)' : 'MongoDB Atlas (Pendiente MONGODB_URI)',
-    app: 'FinanAPP API',
+    app: 'Caudal API',
     version: '2.0.0',
     architecture: 'Clean Architecture Modular',
     timestamp: new Date().toISOString(),

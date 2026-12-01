@@ -93,52 +93,52 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
   const activeFocus = hoveredCategory || (selectedCategoryName ? categories.find(c => c.categoryName === selectedCategoryName) : null);
 
   return (
-    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
+    <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] space-y-4">
       {/* Chart Title and Toggle */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <PieIcon className="w-4 h-4 text-emerald-600" />
-            <h3 className="font-bold text-base text-slate-900">
+            <PieIcon className="w-4 h-4 text-[#16A34A]" />
+            <h3 className="font-bold text-base text-[#11181C]">
               Distribución de Gastos por Categoría
             </h3>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#687076] mt-0.5">
             Concentración de salidas de dinero sobre el total de gastos ({categories.length} categorías)
           </p>
         </div>
 
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+        <div className="flex items-center gap-1 bg-[#F3F5F4] p-1 rounded-full border border-[#EAEDEB] self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setViewMode('DONUT')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               viewMode === 'DONUT'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
-            <PieIcon className="w-3.5 h-3.5 text-emerald-600" />
+            <PieIcon className="w-3.5 h-3.5" />
             <span>Gráfico Circular</span>
           </button>
           <button
             type="button"
             onClick={() => setViewMode('BARS')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               viewMode === 'BARS'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
-            <ListFilter className="w-3.5 h-3.5 text-blue-600" />
+            <ListFilter className="w-3.5 h-3.5" />
             <span>Barras</span>
           </button>
         </div>
       </div>
 
       {categories.length === 0 ? (
-        <div className="h-56 flex flex-col items-center justify-center text-slate-400 text-xs border border-dashed border-slate-200 rounded-2xl bg-slate-50/50">
-          <Tag className="w-6 h-6 mb-1 text-slate-300" />
+        <div className="h-56 flex flex-col items-center justify-center text-[#9BA1A6] text-xs border border-dashed border-[#EAEDEB] rounded-2xl bg-[#F6F8F7]/60">
+          <Tag className="w-6 h-6 mb-1 text-[#9BA1A6]" />
           <span>No hay gastos registrados en el periodo para calcular distribución</span>
         </div>
       ) : (
@@ -210,22 +210,22 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
                         {activeFocus.categoryName}
                       </p>
                     </div>
-                    <p className="text-base font-black font-mono tabular-nums text-slate-900 leading-tight">
+                    <p className="text-base font-bold tabular-nums text-[#11181C] leading-tight">
                       {format(activeFocus.total)}
                     </p>
-                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-full inline-block">
+                    <span className="text-[10px] font-semibold text-[#3F6212] bg-[#ECFCCB] px-2 py-0.5 rounded-full inline-block">
                       {activeFocus.percentage}% del total
                     </span>
                   </div>
                 ) : (
                   <div className="space-y-0.5 max-w-[130px]">
-                    <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                    <p className="text-[10px] font-semibold text-[#9BA1A6] uppercase tracking-wider">
                       Total Gastado
                     </p>
-                    <p className="text-base font-black font-mono tabular-nums text-slate-900 leading-tight">
+                    <p className="text-base font-bold tabular-nums text-[#11181C] leading-tight">
                       {format(totalExpenses)}
                     </p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-[10px] text-[#687076]">
                       {categories.length} categorías
                     </p>
                   </div>
@@ -238,27 +238,27 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
               {categories.map((cat) => (
                 <div
                   key={cat.categoryName}
-                  className={`p-2.5 rounded-2xl border transition-all cursor-pointer ${
+                  className={`p-3 rounded-2xl border transition-all cursor-pointer ${
                     selectedCategoryName === cat.categoryName
-                      ? 'border-emerald-500 bg-emerald-50/30'
-                      : 'border-slate-100 hover:border-slate-200 bg-slate-50/50'
+                      ? 'border-[#11181C] bg-[#ECFCCB]/40'
+                      : 'border-[#EAEDEB] hover:border-[#D8DFDC] bg-[#F6F8F7]/60'
                   }`}
                   onClick={() => onSelectCategory && onSelectCategory(cat.categoryName)}
                 >
-                  <div className="flex items-center justify-between text-xs mb-1">
-                    <span className="font-semibold text-slate-800 flex items-center gap-1.5">
+                  <div className="flex items-center justify-between text-xs mb-1.5">
+                    <span className="font-semibold text-[#11181C] flex items-center gap-1.5">
                       <span
                         className="w-2.5 h-2.5 rounded-full shrink-0"
                         style={{ backgroundColor: cat.categoryColor }}
                       />
                       <span>{cat.categoryName}</span>
                     </span>
-                    <span className="font-mono font-bold text-slate-900">
+                    <span className="tabular-nums font-bold text-[#11181C]">
                       {format(cat.total)}{' '}
-                      <span className="text-slate-400 font-normal">({cat.percentage}%)</span>
+                      <span className="text-[#9BA1A6] font-normal">({cat.percentage}%)</span>
                     </span>
                   </div>
-                  <div className="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+                  <div className="w-full h-2 bg-[#EAEDEB] rounded-full overflow-hidden">
                     <div
                       className="h-full rounded-full transition-all duration-500"
                       style={{
@@ -274,7 +274,7 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
 
           {/* Legend / Category List Breakdown */}
           <div className="md:col-span-6 space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-400 font-semibold uppercase pb-1 border-b border-slate-100">
+            <div className="flex items-center justify-between text-xs text-[#9BA1A6] font-semibold uppercase pb-1.5 border-b border-[#EAEDEB]">
               <span>Categoría & Participación</span>
               <span>Monto Total</span>
             </div>
@@ -289,10 +289,10 @@ export const CategoryDonutChart: React.FC<CategoryDonutChartProps> = ({
                     key={cat.categoryName}
                     className={`flex items-center justify-between p-2 rounded-xl text-xs transition-colors cursor-pointer ${
                       isSelected
-                        ? 'bg-emerald-50 text-emerald-950 font-bold border border-emerald-200'
+                        ? 'bg-[#ECFCCB] text-[#3F6212] font-bold border border-[#A3F732]'
                         : isHovered
-                        ? 'bg-slate-100'
-                        : 'hover:bg-slate-50'
+                        ? 'bg-[#F3F5F4]'
+                        : 'hover:bg-[#F6F8F7]'
                     }`}
                     onMouseEnter={() => setHoveredCategory(cat)}
                     onMouseLeave={() => setHoveredCategory(null)}

@@ -12,17 +12,17 @@ export const DSToastContainer: React.FC = () => {
     <div className="fixed bottom-20 left-4 right-4 z-50 flex flex-col gap-2 max-w-md mx-auto pointer-events-none">
       {toasts.map((toast) => {
         const iconConfig = {
-          success: <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />,
+          success: <CheckCircle2 className="w-5 h-5 text-[#A3F732] shrink-0" />,
           error: <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />,
           warning: <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />,
-          info: <Info className="w-5 h-5 text-blue-400 shrink-0" />,
+          info: <Info className="w-5 h-5 text-sky-400 shrink-0" />,
         };
 
         const bgConfig = {
-          success: 'bg-slate-900/95 text-white border-emerald-500/30',
-          error: 'bg-slate-900/95 text-white border-rose-500/30',
-          warning: 'bg-slate-900/95 text-white border-amber-500/30',
-          info: 'bg-slate-900/95 text-white border-blue-500/30',
+          success: 'bg-[#11181C]/95 text-white border-[#A3F732]/30',
+          error: 'bg-[#11181C]/95 text-white border-rose-500/30',
+          warning: 'bg-[#11181C]/95 text-white border-amber-500/30',
+          info: 'bg-[#11181C]/95 text-white border-sky-500/30',
         };
 
         const type = toast.type || 'success';
@@ -43,7 +43,7 @@ export const DSToastContainer: React.FC = () => {
             <button
               type="button"
               onClick={() => removeToast(toast.id)}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 -mr-2"
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#9BA1A6] hover:text-white transition-colors cursor-pointer shrink-0 -mr-2"
               aria-label="Cerrar notificación"
             >
               <X className="w-4 h-4" />

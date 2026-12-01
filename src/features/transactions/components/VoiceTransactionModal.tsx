@@ -46,7 +46,7 @@ export const VoiceTransactionModal: React.FC<VoiceTransactionModalProps> = ({
   onSaveTransaction,
   onOpenFullForm,
 }) => {
-  const { preferredCurrency } = useCurrency();
+  const { preferredCurrency, currencyInfo } = useCurrency();
   const {
     isListening,
     transcript,
@@ -56,7 +56,9 @@ export const VoiceTransactionModal: React.FC<VoiceTransactionModalProps> = ({
     resetTranscript,
     audioLevel,
     recordingSeconds,
-  } = useSpeechRecognition({ lang: 'es-CO' });
+  } = useSpeechRecognition({
+    lang: currencyInfo.locale.startsWith('es') ? currencyInfo.locale : 'es-ES',
+  });
 
   // Current visual state
   const [modalState, setModalState] = useState<VoiceModalState>('idle');
@@ -246,44 +248,44 @@ export const VoiceTransactionModal: React.FC<VoiceTransactionModalProps> = ({
       aria-label="Registrar movimiento por voz"
       className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 select-none"
     >
-      {/* Backdrop (matches page modals: light slate backdrop blur) */}
+      {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.15 }}
         onClick={onClose}
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs"
+        className="fixed inset-0 bg-[#11181C]/40 backdrop-blur-xs"
       />
 
-      {/* Bottom Sheet Modal Container (Pure white background matching page card style) */}
+      {/* Bottom Sheet Modal Container */}
       <motion.div
         initial={{ y: '100%', opacity: 0.9 }}
         animate={{ y: 0, opacity: 1 }}
         exit={{ y: '100%', opacity: 0 }}
         transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-        className="relative w-full md:max-w-[400px] bg-white rounded-t-3xl md:rounded-2xl shadow-2xl z-10 overflow-hidden flex flex-col border-t md:border border-slate-200/90"
+        className="relative w-full md:max-w-[460px] max-h-[90dvh] bg-white rounded-t-3xl md:rounded-3xl shadow-2xl z-10 overflow-hidden flex flex-col border-t md:border border-[#EAEDEB]"
         style={{
-          boxShadow: '0 -10px 35px rgba(0, 0, 0, 0.08)',
+          boxShadow: '0 -10px 35px rgba(17, 24, 28, 0.08)',
         }}
       >
         {/* Mobile Drag Handle */}
         <div className="w-full pt-2.5 pb-1 flex justify-center md:hidden">
-          <div className="w-12 h-1 bg-slate-300 rounded-full" />
+          <div className="w-12 h-1 bg-[#D8DFDC] rounded-full" />
         </div>
 
-        {/* Top bar with close button & FinanAPP Emerald brand tag */}
-        <div className="flex items-center justify-between px-4 pt-1.5 pb-2 border-b border-slate-100">
-          <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center shrink-0 shadow-2xs">
+        {/* Top bar with close button & Caudal brand tag */}
+        <div className="flex items-center justify-between px-5 pt-2.5 pb-3 border-b border-[#EAEDEB] shrink-0">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-xl bg-[#11181C] text-[#A3F732] flex items-center justify-center shrink-0 shadow-2xs">
               <Mic className="w-3.5 h-3.5 stroke-[2.5]" />
             </div>
             <div>
-              <span className="text-xs font-bold text-slate-900 block leading-tight">
+              <span className="text-sm font-bold text-[#11181C] block leading-tight">
                 Registro por voz
               </span>
-              <span className="text-[10px] text-slate-400 block leading-tight">
-                FinanAPP
+              <span className="text-[11px] text-[#9BA1A6] block leading-tight">
+                Caudal
               </span>
             </div>
           </div>
@@ -292,14 +294,14 @@ export const VoiceTransactionModal: React.FC<VoiceTransactionModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Cerrar modal"
-            className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 active:bg-slate-200 cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-full bg-[#F6F8F7] flex items-center justify-center text-[#687076] hover:text-[#11181C] hover:bg-[#EAEDEB] cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Modal Content - Pure white, scroll-free and compact */}
-        <div className="overflow-hidden bg-white px-2.5 pb-3.5 pt-1">
+        {/* Modal Content */}
+        <div className="overflow-y-auto bg-white px-3.5 sm:px-4 pb-5 pt-2">
           <AnimatePresence mode="wait">
             {modalState === 'idle' && (
               <motion.div
@@ -394,6 +396,10 @@ export const VoiceTransactionModal: React.FC<VoiceTransactionModalProps> = ({
               >
                 <VoiceSuccessState
                   payload={lastSavedPayload}
+                  currencyCode={
+                    accounts.find((a) => a.id === lastSavedPayload?.accountId)?.currency ||
+                    preferredCurrency
+                  }
                   onAutoClose={onClose}
                 />
               </motion.div>

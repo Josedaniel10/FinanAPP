@@ -32,14 +32,14 @@ export const DSSelect = forwardRef<HTMLSelectElement, DSSelectProps>(
     const selectId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
 
     const baseSelectStyles =
-      'w-full bg-slate-50 border text-slate-900 text-sm focus:outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ' +
+      'w-full bg-[#F6F8F7] border text-[#11181C] text-sm focus:outline-none focus:bg-white focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ' +
       dsTokens.radius.md +
       ' ' +
       dsTokens.transitions.default;
 
     const stateStyles = error
       ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/20 bg-rose-50/30'
-      : 'border-slate-200 hover:border-slate-300 focus:border-emerald-600 focus:ring-emerald-500/20';
+      : 'border-[#EAEDEB] hover:border-[#D7DDD9] focus:border-[#11181C] focus:ring-[#A3F732]/40';
 
     const paddingStyles = `${leftIcon ? 'pl-10' : 'pl-3.5'} pr-8 py-2.5`;
 
@@ -48,7 +48,7 @@ export const DSSelect = forwardRef<HTMLSelectElement, DSSelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
+            className="block text-xs font-semibold text-[#11181C] mb-1.5"
           >
             {label}
             {isRequired && <span className="text-rose-500 ml-1">*</span>}
@@ -56,7 +56,7 @@ export const DSSelect = forwardRef<HTMLSelectElement, DSSelectProps>(
         )}
         <div className="relative">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9BA1A6]">
               {leftIcon}
             </div>
           )}

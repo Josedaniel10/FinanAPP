@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  X,
   Tag,
-  AlertCircle,
   TrendingDown,
   TrendingUp,
   Check,
@@ -28,6 +26,7 @@ import {
 } from 'lucide-react';
 import { Category, CategoryType, CreateCategoryPayload } from '../types';
 import { useAuth } from '../../auth/hooks/useAuth';
+import { DSBottomSheet, DSButton, DSInput, DSAlert } from '../../../design-system';
 
 interface CategoryModalProps {
   isOpen: boolean;
@@ -38,20 +37,16 @@ interface CategoryModalProps {
 }
 
 const PRESET_COLORS = [
-  '#059669', // Emerald
-  '#0D9488', // Teal
-  '#0284C7', // Sky
-  '#2563EB', // Blue
-  '#4F46E5', // Indigo
-  '#7C3AED', // Violet
-  '#9333EA', // Purple
-  '#C026D3', // Fuchsia
-  '#E11D48', // Rose
-  '#DC2626', // Red
-  '#EA580C', // Orange
-  '#D97706', // Amber
-  '#65A30D', // Lime
-  '#475569', // Slate
+  '#16A34A',
+  '#65A30D',
+  '#11181C',
+  '#0284C7',
+  '#2563EB',
+  '#E11D48',
+  '#DC2626',
+  '#EA580C',
+  '#D97706',
+  '#475569',
 ];
 
 const AVAILABLE_ICONS: { name: string; label: string; icon: LucideIcon }[] = [
@@ -87,7 +82,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
 
   const [name, setName] = useState('');
   const [type, setType] = useState<CategoryType>(defaultType);
-  const [color, setColor] = useState('#059669');
+  const [color, setColor] = useState('#16A34A');
   const [icon, setIcon] = useState('Tag');
   const [isDefault, setIsDefault] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -99,20 +94,18 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
       if (initialCategory) {
         setName(initialCategory.name);
         setType(initialCategory.type);
-        setColor(initialCategory.color || '#059669');
+        setColor(initialCategory.color || '#16A34A');
         setIcon(initialCategory.icon || 'Tag');
         setIsDefault(initialCategory.userId === null);
       } else {
         setName('');
         setType(defaultType);
-        setColor(defaultType === 'INCOME' ? '#059669' : '#DC2626');
+        setColor(defaultType === 'INCOME' ? '#16A34A' : '#DC2626');
         setIcon('Tag');
         setIsDefault(false);
       }
     }
   }, [isOpen, initialCategory, defaultType]);
-
-  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -150,202 +143,182 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
     AVAILABLE_ICONS.find((i) => i.name === icon)?.icon || Tag;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-100 overflow-hidden transform transition-all animate-in fade-in zoom-in-95 duration-150">
-        {/* Header */}
-        <div className="p-6 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-inner"
-              style={{ backgroundColor: color }}
-            >
-              <SelectedIconComponent className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-white">
-                {initialCategory ? 'Editar Categoría' : 'Nueva Categoría'}
-              </h3>
-              <p className="text-xs text-emerald-100">
-                {type === 'INCOME' ? 'Categoría de Ingreso' : 'Categoría de Gasto'}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Cerrar modal"
+    <DSBottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      size="lg"
+      maxHeight="90"
+      title={
+        <div className="flex items-center gap-3">
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
+            style={{ backgroundColor: color }}
           >
-            <X className="w-5 h-5" />
-          </button>
+            <SelectedIconComponent className="w-4 h-4" />
+          </div>
+          <span>{initialCategory ? 'Editar categoría' : 'Nueva categoría'}</span>
+        </div>
+      }
+      subtitle={type === 'INCOME' ? 'Categoría para registrar ingresos' : 'Categoría para organizar tus gastos'}
+      footer={
+        <div className="flex gap-3">
+          <DSButton
+            type="button"
+            variant="outline"
+            size="md"
+            onClick={onClose}
+            disabled={loading}
+            className="flex-1 min-h-[48px]"
+          >
+            Cancelar
+          </DSButton>
+          <DSButton
+            type="submit"
+            variant="primary"
+            size="md"
+            isLoading={loading}
+            onClick={handleSubmit}
+            className="flex-1 min-h-[48px]"
+          >
+            {initialCategory ? 'Actualizar categoría' : 'Guardar categoría'}
+          </DSButton>
+        </div>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {error && <DSAlert type="error" message={error} onClose={() => setError(null)} />}
+
+        {/* Type Selector */}
+        <div>
+          <label className="block text-xs font-semibold text-[#11181C] mb-2">
+            Tipo de categoría
+          </label>
+          <div className="grid grid-cols-2 gap-1.5 p-1 bg-[#F3F5F4] border border-[#EAEDEB] rounded-2xl">
+            <button
+              type="button"
+              onClick={() => {
+                setType('EXPENSE');
+                if (!initialCategory && color === '#16A34A') setColor('#DC2626');
+              }}
+              className={`min-h-[42px] px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                type === 'EXPENSE'
+                  ? 'bg-rose-600 text-white shadow-xs'
+                  : 'text-[#687076] hover:text-[#11181C]'
+              }`}
+            >
+              <TrendingDown className="w-4 h-4" />
+              <span>Gasto</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setType('INCOME');
+                if (!initialCategory && color === '#DC2626') setColor('#16A34A');
+              }}
+              className={`min-h-[42px] px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                type === 'INCOME'
+                  ? 'bg-[#A3F732] text-[#0F1705] shadow-xs'
+                  : 'text-[#687076] hover:text-[#11181C]'
+              }`}
+            >
+              <TrendingUp className="w-4 h-4" />
+              <span>Ingreso</span>
+            </button>
+          </div>
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start gap-2 text-xs text-rose-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-rose-500 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
+        {/* Name */}
+        <DSInput
+          label="Nombre de la categoría"
+          required
+          placeholder="Ej. Gimnasio, Freelance, Mascotas..."
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          leftIcon={<Tag className="w-4 h-4" />}
+        />
 
-          {/* Type Selector (Gasto vs Ingreso) */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Tipo de Categoría *
-            </label>
-            <div className="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
-              <button
-                type="button"
-                onClick={() => {
-                  setType('EXPENSE');
-                  if (!initialCategory && color === '#059669') setColor('#DC2626');
-                }}
-                className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  type === 'EXPENSE'
-                    ? 'bg-rose-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <TrendingDown className="w-4 h-4" />
-                <span>Gasto</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setType('INCOME');
-                  if (!initialCategory && color === '#DC2626') setColor('#059669');
-                }}
-                className={`py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                  type === 'INCOME'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <TrendingUp className="w-4 h-4" />
-                <span>Ingreso</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Nombre */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-              <Tag className="w-3.5 h-3.5 text-slate-400" />
-              <span>Nombre de la Categoría *</span>
-            </label>
-            <input
-              type="text"
-              required
-              placeholder="Ej. Gimnasio, Freelance, Mascotas..."
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white text-slate-900 font-medium"
-            />
-          </div>
-
-          {/* Color Picker Palette */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Color Distintivo
-            </label>
-            <div className="flex flex-wrap gap-2 items-center">
-              {PRESET_COLORS.map((c) => (
+        {/* Color Picker Palette */}
+        <div>
+          <label className="block text-xs font-semibold text-[#11181C] mb-2">
+            Color distintivo
+          </label>
+          <div className="flex flex-wrap gap-2.5 items-center">
+            {PRESET_COLORS.map((c) => {
+              const isSelected = color.toLowerCase() === c.toLowerCase();
+              return (
                 <button
                   key={c}
                   type="button"
                   onClick={() => setColor(c)}
-                  className="w-7 h-7 rounded-full transition-transform cursor-pointer flex items-center justify-center border-2 border-white shadow-xs hover:scale-110"
+                  className={`w-8 h-8 rounded-full transition-transform cursor-pointer flex items-center justify-center ${
+                    isSelected ? 'scale-110 ring-2 ring-offset-2 ring-[#11181C]' : 'hover:scale-105'
+                  }`}
                   style={{ backgroundColor: c }}
                   title={c}
                 >
-                  {color.toLowerCase() === c.toLowerCase() && (
-                    <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
-                  )}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-white stroke-[3]" />}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Icon Selector Grid */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Icono Representativo
-            </label>
-            <div className="grid grid-cols-6 gap-2 max-h-36 overflow-y-auto p-1 bg-slate-50 rounded-xl border border-slate-100">
-              {AVAILABLE_ICONS.map((item) => {
-                const IconComponent = item.icon;
-                const isSelected = icon === item.name;
-                return (
-                  <button
-                    key={item.name}
-                    type="button"
-                    onClick={() => setIcon(item.name)}
-                    className={`p-2 rounded-xl flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
-                      isSelected
-                        ? 'bg-white shadow-xs ring-2 ring-emerald-500 text-emerald-700 font-bold'
-                        : 'text-slate-500 hover:bg-slate-200/60 hover:text-slate-900'
-                    }`}
-                    title={item.label}
-                  >
-                    <IconComponent className="w-4 h-4" />
-                  </button>
-                );
-              })}
-            </div>
+        {/* Icon Selector Grid */}
+        <div>
+          <label className="block text-xs font-semibold text-[#11181C] mb-2">
+            Icono representativo
+          </label>
+          <div className="grid grid-cols-6 sm:grid-cols-9 gap-2 p-2.5 bg-[#F6F8F7] rounded-2xl border border-[#EAEDEB]">
+            {AVAILABLE_ICONS.map((item) => {
+              const IconComponent = item.icon;
+              const isSelected = icon === item.name;
+              return (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => setIcon(item.name)}
+                  className={`h-10 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
+                    isSelected
+                      ? 'bg-[#ECFCCB] ring-2 ring-[#11181C] text-[#3F6212]'
+                      : 'text-[#687076] hover:bg-white hover:text-[#11181C]'
+                  }`}
+                  title={item.label}
+                >
+                  <IconComponent className="w-4 h-4" />
+                </button>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Admin Global Default Toggle */}
-          {isAdmin && (
-            <div className="p-3.5 bg-emerald-50/80 border border-emerald-200/90 rounded-2xl flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
-                  <Crown className="w-4 h-4 text-amber-300" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-bold text-emerald-950 truncate">
-                    Categoría Predeterminada Global
-                  </p>
-                  <p className="text-[10px] text-emerald-800/80">
-                    Visible para todos los usuarios de FinanAPP.
-                  </p>
-                </div>
+        {/* Admin Global Default Toggle */}
+        {isAdmin && (
+          <div className="p-4 bg-[#ECFCCB]/70 border border-[#A3F732] rounded-2xl flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#11181C] text-[#A3F732] flex items-center justify-center shrink-0">
+                <Crown className="w-4 h-4" />
               </div>
-              <label className="relative inline-flex items-center cursor-pointer shrink-0">
-                <input
-                  type="checkbox"
-                  checked={isDefault}
-                  onChange={(e) => setIsDefault(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
-              </label>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#11181C] truncate">
+                  Categoría predeterminada global
+                </p>
+                <p className="text-[11px] text-[#3F6212]">
+                  Visible para todos los usuarios de Caudal.
+                </p>
+              </div>
             </div>
-          )}
-
-          {/* Actions */}
-          <div className="pt-3 flex items-center justify-end gap-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={loading}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
-            >
-              {loading
-                ? 'Guardando...'
-                : initialCategory
-                ? 'Actualizar'
-                : 'Guardar Categoría'}
-            </button>
+            <label className="relative inline-flex items-center cursor-pointer shrink-0">
+              <input
+                type="checkbox"
+                checked={isDefault}
+                onChange={(e) => setIsDefault(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-10 h-5 bg-[#EAEDEB] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#EAEDEB] after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#11181C]"></div>
+            </label>
           </div>
-        </form>
-      </div>
-    </div>
+        )}
+      </form>
+    </DSBottomSheet>
   );
 };

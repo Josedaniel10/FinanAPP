@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { X, Target, Calendar, DollarSign, Tag, AlertCircle } from 'lucide-react';
+import { Calendar, Tag } from 'lucide-react';
 import { Budget, CreateBudgetPayload, BudgetPeriod } from '../types';
 import { transactionService } from '../../transactions/services/transaction.service';
 import { Category } from '../../transactions/types';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
 import { CurrencyAmountInput } from '../../../shared/components/CurrencyAmountInput';
+import { DSBottomSheet, DSButton, DSInput, DSSelect, DSAlert } from '../../../design-system';
 
 interface BudgetModalProps {
   isOpen: boolean;
@@ -19,7 +20,7 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   onSubmit,
   initialBudget,
 }) => {
-  const { preferredCurrency, currencySymbol } = useCurrency();
+  const { preferredCurrency } = useCurrency();
   const [categories, setCategories] = useState<Category[]>([]);
   const [categoryId, setCategoryId] = useState('');
   const [name, setName] = useState('');
@@ -30,16 +31,14 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Helper to compute default dates based on selected period
   const computeDatesForPeriod = (p: BudgetPeriod) => {
     const now = new Date();
     const year = now.getFullYear();
     const month = now.getMonth();
+    const pad = (n: number) => String(n).padStart(2, '0');
 
     if (p === 'MONTHLY') {
-      const firstDay = new Date(year, month, 1);
       const lastDay = new Date(year, month + 1, 0);
-      const pad = (n: number) => String(n).padStart(2, '0');
       return {
         start: `${year}-${pad(month + 1)}-01`,
         end: `${year}-${pad(month + 1)}-${pad(lastDay.getDate())}`,
@@ -51,11 +50,10 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
       };
     } else if (p === 'WEEKLY') {
       const day = now.getDay();
-      const diff = now.getDate() - day + (day === 0 ? -6 : 1); // Monday
+      const diff = now.getDate() - day + (day === 0 ? -6 : 1);
       const monday = new Date(now.setDate(diff));
       const sunday = new Date(monday);
       sunday.setDate(monday.getDate() + 6);
-      const pad = (n: number) => String(n).padStart(2, '0');
       return {
         start: `${monday.getFullYear()}-${pad(monday.getMonth() + 1)}-${pad(monday.getDate())}`,
         end: `${sunday.getFullYear()}-${pad(sunday.getMonth() + 1)}-${pad(sunday.getDate())}`,
@@ -67,7 +65,6 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setError(null);
-      // Load categories
       transactionService
         .getCategories()
         .then((res) => {
@@ -153,180 +150,137 @@ export const BudgetModal: React.FC<BudgetModalProps> = ({
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-100 overflow-hidden transform transition-all animate-in fade-in duration-200">
-        {/* Header */}
-        <div className="p-6 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center">
-              <Target className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold">
-                {initialBudget ? 'Editar Presupuesto' : 'Nuevo Presupuesto'}
-              </h3>
-              <p className="text-xs text-emerald-100">
-                Establece un límite de gasto por categoría
-              </p>
-            </div>
-          </div>
-          <button
+    <DSBottomSheet
+      isOpen={isOpen}
+      onClose={onClose}
+      size="lg"
+      maxHeight="90"
+      title={initialBudget ? 'Editar presupuesto' : 'Nuevo presupuesto'}
+      subtitle="Define un límite de gasto mensual, semanal o anual"
+      footer={
+        <div className="flex gap-3">
+          <DSButton
+            type="button"
+            variant="outline"
+            size="md"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Cerrar modal"
+            disabled={loading}
+            className="flex-1 min-h-[48px]"
           >
-            <X className="w-5 h-5" />
-          </button>
+            Cancelar
+          </DSButton>
+          <DSButton
+            type="submit"
+            variant="primary"
+            size="md"
+            isLoading={loading}
+            onClick={handleSubmit}
+            className="flex-1 min-h-[48px]"
+          >
+            {initialBudget ? 'Actualizar presupuesto' : 'Guardar presupuesto'}
+          </DSButton>
+        </div>
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {error && <DSAlert type="error" message={error} onClose={() => setError(null)} />}
+
+        {/* Hero Country-Aware Limit Amount */}
+        <CurrencyAmountInput
+          label="Monto límite"
+          value={limitAmount}
+          onChange={setLimitAmount}
+          currency={preferredCurrency}
+          allowPreferredCurrencySwitch
+          min={0.01}
+          autoFocus={!initialBudget}
+          required
+        />
+
+        {/* Category & Optional Name */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <DSSelect
+            label="Categoría de gasto"
+            required
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            leftIcon={<Tag className="w-4 h-4" />}
+          >
+            <option value="" disabled>
+              Selecciona una categoría...
+            </option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {cat.name}
+              </option>
+            ))}
+          </DSSelect>
+
+          <DSInput
+            label="Nombre o etiqueta (opcional)"
+            placeholder="Ej. Supermercado, Salidas..."
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </div>
 
-        {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-start gap-2 text-xs text-red-700">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* Category selection */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-              <Tag className="w-3.5 h-3.5 text-slate-500" />
-              Categoría de Gasto *
-            </label>
-            <select
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
-              required
-            >
-              <option value="" disabled>
-                Selecciona una categoría...
-              </option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+        {/* Period selector */}
+        <div>
+          <label className="block text-xs font-semibold text-[#11181C] mb-2 flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-[#687076]" />
+            <span>Período</span>
+          </label>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1 bg-[#F3F5F4] rounded-2xl border border-[#EAEDEB]">
+            {(['MONTHLY', 'WEEKLY', 'YEARLY', 'CUSTOM'] as BudgetPeriod[]).map((p) => {
+              const labels: Record<BudgetPeriod, string> = {
+                MONTHLY: 'Mensual',
+                WEEKLY: 'Semanal',
+                YEARLY: 'Anual',
+                CUSTOM: 'Personalizado',
+              };
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => handlePeriodChange(p)}
+                  className={`py-2 text-xs font-bold rounded-xl transition-all cursor-pointer ${
+                    period === p
+                      ? 'bg-[#11181C] text-[#A3F732] shadow-2xs'
+                      : 'text-[#687076] hover:text-[#11181C]'
+                  }`}
+                >
+                  {labels[p]}
+                </button>
+              );
+            })}
           </div>
+        </div>
 
-          {/* Limit Amount with live currency guidance */}
-          <CurrencyAmountInput
-            label="Monto Límite"
-            value={limitAmount}
-            onChange={setLimitAmount}
-            currency={preferredCurrency}
-            min={0.01}
+        {/* Date Range */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <DSInput
+            label="Fecha desde"
+            type="date"
             required
+            value={startDate}
+            onChange={(e) => {
+              setStartDate(e.target.value);
+              setPeriod('CUSTOM');
+            }}
           />
-
-          {/* Period selector */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5 flex items-center gap-1.5">
-              <Calendar className="w-3.5 h-3.5 text-slate-500" />
-              Período *
-            </label>
-            <div className="grid grid-cols-4 gap-2">
-              {(['MONTHLY', 'WEEKLY', 'YEARLY', 'CUSTOM'] as BudgetPeriod[]).map((p) => {
-                const labels: Record<BudgetPeriod, string> = {
-                  MONTHLY: 'Mensual',
-                  WEEKLY: 'Semanal',
-                  YEARLY: 'Anual',
-                  CUSTOM: 'Personalizado',
-                };
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => handlePeriodChange(p)}
-                    className={`py-2 text-xs font-semibold rounded-xl border transition-all cursor-pointer ${
-                      period === p
-                        ? 'bg-emerald-50 border-emerald-500 text-emerald-700 shadow-xs'
-                        : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
-                    }`}
-                  >
-                    {labels[p]}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Date Range */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                Fecha Desde *
-              </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => {
-                  setStartDate(e.target.value);
-                  setPeriod('CUSTOM');
-                }}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                Fecha Hasta *
-              </label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => {
-                  setEndDate(e.target.value);
-                  setPeriod('CUSTOM');
-                }}
-                className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white"
-                required
-              />
-            </div>
-          </div>
-
-          {/* Optional Name */}
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-              Etiqueta o Nombre (Opcional)
-            </label>
-            <input
-              type="text"
-              placeholder="Ej. Presupuesto Vacaciones, Supermercado..."
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all"
-            />
-          </div>
-
-          {/* Actions */}
-          <div className="pt-4 flex items-center justify-end gap-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-            >
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
-            >
-              {loading
-                ? 'Guardando...'
-                : initialBudget
-                ? 'Actualizar Presupuesto'
-                : 'Guardar Presupuesto'}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          <DSInput
+            label="Fecha hasta"
+            type="date"
+            required
+            value={endDate}
+            onChange={(e) => {
+              setEndDate(e.target.value);
+              setPeriod('CUSTOM');
+            }}
+          />
+        </div>
+      </form>
+    </DSBottomSheet>
   );
 };

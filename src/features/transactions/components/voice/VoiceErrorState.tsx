@@ -29,11 +29,11 @@ export const VoiceErrorState: React.FC<VoiceErrorStateProps> = ({
         <AlertCircle className="w-6 h-6" />
       </div>
 
-      <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-0.5">
+      <h3 className="text-sm sm:text-base font-bold text-[#11181C] mb-0.5">
         No pudimos procesar tu audio
       </h3>
 
-      <p className="text-xs text-slate-500 max-w-[280px] mb-4">
+      <p className="text-xs text-[#687076] max-w-[280px] mb-4">
         {errorMessage || 'Verifica los permisos de tu micrófono o escribe la frase a mano.'}
       </p>
 
@@ -42,7 +42,7 @@ export const VoiceErrorState: React.FC<VoiceErrorStateProps> = ({
         <button
           type="button"
           onClick={onRetry}
-          className="w-full min-h-[44px] py-2.5 px-4 rounded-xl text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-95 transition-all bg-emerald-600 hover:bg-emerald-700"
+          className="w-full min-h-[44px] py-2.5 px-4 rounded-full text-[#0F1705] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-95 transition-all bg-[#A3F732] hover:bg-[#92E81E]"
         >
           <RotateCcw className="w-4 h-4" />
           <span>Intentar de nuevo</span>
@@ -52,7 +52,7 @@ export const VoiceErrorState: React.FC<VoiceErrorStateProps> = ({
           <button
             type="button"
             onClick={() => setShowInput(true)}
-            className="w-full min-h-[44px] py-2 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
+            className="w-full min-h-[44px] py-2 px-4 rounded-full border border-[#EAEDEB] bg-white hover:bg-[#F6F8F7] text-xs font-semibold text-[#11181C] flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-2xs"
           >
             <Keyboard className="w-4 h-4" />
             <span>Escribir movimiento a mano</span>
@@ -66,12 +66,12 @@ export const VoiceErrorState: React.FC<VoiceErrorStateProps> = ({
                 onChange={(e) => setManualText(e.target.value)}
                 placeholder="Ej: Gasté 15 mil en almuerzo..."
                 autoFocus
-                className="w-full min-h-[44px] px-3.5 py-2 pr-12 text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500"
+                className="w-full min-h-[44px] px-3.5 py-2 pr-12 text-xs rounded-xl border border-[#EAEDEB] bg-[#F6F8F7] text-[#11181C] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#A3F732]/40 focus:border-[#11181C]"
               />
               <button
                 type="submit"
                 disabled={!manualText.trim()}
-                className="absolute right-1.5 p-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-40 cursor-pointer transition-colors shadow-xs"
+                className="absolute right-1.5 p-1.5 rounded-lg bg-[#A3F732] hover:bg-[#92E81E] text-[#0F1705] disabled:opacity-40 cursor-pointer transition-colors shadow-xs"
               >
                 <ArrowRight className="w-4 h-4" />
               </button>

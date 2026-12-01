@@ -1,48 +1,49 @@
 /**
- * FinanAPP Design System - Design Tokens
+ * Caudal Design System - Minimalist Electric Lime & Obsidian Tokens
  * Centraliza la identidad visual, paleta semántica, tipografía y radios.
- * Fácilmente modificable para cambiar la apariencia de toda la plataforma en un solo lugar.
  */
 
 export const dsTokens = {
   colors: {
     brand: {
-      primary: '#059669', // Emerald 600
-      primaryHover: '#047857', // Emerald 700
-      primaryLight: '#D1FAE5', // Emerald 100
-      primaryFocusRing: 'rgba(5, 150, 105, 0.25)',
+      primary: '#A3F732', // Electric Lime
+      primaryHover: '#92E81E',
+      primaryLight: '#ECFCCB',
+      primaryInk: '#0F1705',
+      obsidian: '#11181C',
+      primaryFocusRing: 'rgba(163, 247, 50, 0.35)',
     },
     neutral: {
-      canvas: '#F8FAFC', // Slate 50
+      canvas: '#F6F8F7',
       surface: '#FFFFFF',
-      surfaceMuted: '#F1F5F9', // Slate 100
-      border: '#E2E8F0', // Slate 200
-      borderHover: '#CBD5E1', // Slate 300
-      textPrimary: '#0F172A', // Slate 900
-      textSecondary: '#475569', // Slate 600
-      textMuted: '#94A3B8', // Slate 400
+      surfaceMuted: '#F3F5F4',
+      border: '#EAEDEB',
+      borderHover: '#D7DDD9',
+      textPrimary: '#11181C',
+      textSecondary: '#687076',
+      textMuted: '#9BA1A6',
     },
     semantic: {
-      success: '#10B981', // Income / completed
+      success: '#16A34A',
       successSurface: '#ECFDF5',
-      warning: '#F59E0B', // Near budget limit
+      warning: '#F59E0B',
       warningSurface: '#FFFBEB',
-      danger: '#EF4444', // Expense / budget exceeded / error
-      dangerSurface: '#FEF2F2',
-      info: '#3B82F6', // Neutral info
-      infoSurface: '#EFF6FF',
+      danger: '#F43F5E',
+      dangerSurface: '#FFF1F2',
+      info: '#0EA5E9',
+      infoSurface: '#F0F9FF',
     },
   },
   radius: {
-    sm: 'rounded-lg', // 8px
-    md: 'rounded-xl', // 12px
-    lg: 'rounded-2xl', // 16px
+    sm: 'rounded-xl',
+    md: 'rounded-2xl',
+    lg: 'rounded-3xl',
     full: 'rounded-full',
   },
   typography: {
-    fontDisplay: 'font-sans font-bold tracking-tight',
-    fontBody: 'font-sans text-sm text-slate-700 leading-relaxed',
-    fontNumeric: 'font-mono tabular-nums',
+    fontDisplay: 'font-sans font-bold tracking-tight text-[#11181C]',
+    fontBody: 'font-sans text-sm text-[#687076] leading-relaxed',
+    fontNumeric: 'font-sans tabular-nums',
   },
   transitions: {
     default: 'transition-all duration-150 ease-out',

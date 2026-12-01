@@ -27,8 +27,10 @@ import {
   RotateCcw,
   MinusCircle,
   Scale,
+  Mic,
 } from 'lucide-react';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
+import { KpiCardsSkeleton, HistoryListSkeleton } from '../../../shared/components/PageSkeletons';
 
 interface FinancialHistoryViewProps {
   onNavigateToDashboard?: () => void;
@@ -200,93 +202,89 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
       {/* Header section */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <History className="w-5 h-5" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-                Historial Financiero
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Consulta y filtra todos tus ingresos y gastos registrados
-              </p>
-            </div>
-          </div>
+          <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-[#11181C]">
+            Historial Financiero
+          </h1>
+          <p className="text-xs sm:text-sm text-[#687076] mt-0.5">
+            Consulta y filtra todos tus ingresos y gastos registrados
+          </p>
         </div>
 
         {/* Quick action buttons to record transactions */}
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className="flex items-center gap-2 flex-wrap">
           <button
             type="button"
             onClick={() => setIsVoiceModalOpen(true)}
-            className="px-3.5 py-2 bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl text-xs font-bold shadow-md shadow-emerald-700/20 transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 group"
+            className="px-3.5 py-2 bg-[#11181C] hover:bg-[#1E272C] text-white rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
           >
-            <span className="text-sm group-hover:scale-110 transition-transform">🎙️</span>
-            <span>Añadir por Voz (IA)</span>
+            <Mic className="w-3.5 h-3.5 text-[#A3F732]" />
+            <span>Añadir por Voz</span>
           </button>
           <button
             onClick={() => handleOpenNew('INCOME')}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-[#A3F732] hover:bg-[#92E81E] text-[#0F1705] rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <PlusCircle className="w-4 h-4" />
+            <PlusCircle className="w-3.5 h-3.5" />
             <span>Nuevo Ingreso</span>
           </button>
           <button
             onClick={() => handleOpenNew('EXPENSE')}
-            className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 bg-white border border-[#EAEDEB] hover:bg-rose-50 hover:border-rose-200 text-rose-600 rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
           >
-            <MinusCircle className="w-4 h-4" />
+            <MinusCircle className="w-3.5 h-3.5" />
             <span>Nuevo Gasto</span>
           </button>
         </div>
       </div>
 
       {/* Filtered Summary KPIs */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+      {isLoading ? (
+        <KpiCardsSkeleton count={4} columnsClass="grid-cols-2 lg:grid-cols-4 gap-3.5" />
+      ) : (
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <span className="text-[11px] font-medium text-[#687076] block">
             Movimientos Filtrados
           </span>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-2xl font-extrabold text-slate-900">
+            <span className="text-2xl font-bold text-[#11181C] tabular-nums">
               {filteredMetrics.count}
             </span>
-            <span className="text-xs text-slate-500">registros</span>
+            <span className="text-xs text-[#9BA1A6]">registros</span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <span className="text-[11px] font-medium text-[#687076] block">
             Ingresos del Periodo
           </span>
           <div className="mt-2">
-            <span className="text-2xl font-extrabold text-emerald-600">
+            <span className="text-2xl font-bold text-[#16A34A] tabular-nums">
               +{format(filteredMetrics.incomeSum)}
             </span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <span className="text-[11px] font-medium text-[#687076] block">
             Gastos del Periodo
           </span>
           <div className="mt-2">
-            <span className="text-2xl font-extrabold text-rose-600">
+            <span className="text-2xl font-bold text-rose-600 tabular-nums">
               -{format(filteredMetrics.expenseSum)}
             </span>
           </div>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <span className="text-[11px] font-medium text-[#687076] flex items-center justify-between">
             <span>Flujo Neto</span>
-            <Scale className="w-3.5 h-3.5 text-slate-400" />
+            <Scale className="w-3.5 h-3.5 text-[#9BA1A6]" />
           </span>
           <div className="mt-2">
             <span
-              className={`text-2xl font-extrabold ${
-                filteredMetrics.net >= 0 ? 'text-emerald-600' : 'text-rose-600'
+              className={`text-2xl font-bold tabular-nums ${
+                filteredMetrics.net >= 0 ? 'text-[#16A34A]' : 'text-rose-600'
               }`}
             >
               {filteredMetrics.net >= 0 ? '+' : '-'}{format(Math.abs(filteredMetrics.net))}
@@ -294,6 +292,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
           </div>
         </div>
       </div>
+      )}
 
       {/* Filters Bar Component */}
       <TransactionFiltersBar
@@ -333,21 +332,18 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
       )}
 
       {/* Results Table / List */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] overflow-hidden">
         {isLoading ? (
-          <div className="py-16 text-center text-slate-400 text-sm">
-            <div className="w-8 h-8 border-2 border-emerald-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            Cargando historial de movimientos...
-          </div>
+          <HistoryListSkeleton />
         ) : transactions.length === 0 ? (
           <div className="py-16 px-4 flex flex-col items-center justify-center text-center">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+            <div className="w-14 h-14 rounded-2xl bg-[#F3F5F4] flex items-center justify-center text-[#9BA1A6] mb-3">
               <FileText className="w-7 h-7" />
             </div>
-            <h3 className="text-base font-bold text-slate-800">
+            <h3 className="text-base font-bold text-[#11181C]">
               No se encontraron movimientos
             </h3>
-            <p className="text-xs text-slate-500 max-w-sm mt-1 mb-4">
+            <p className="text-xs text-[#687076] max-w-sm mt-1 mb-4">
               {Object.keys(filters).length > 0
                 ? 'Ningún movimiento coincide con los filtros aplicados. Prueba ajustar o limpiar los filtros.'
                 : 'Aún no has registrado ningún movimiento. Comienza añadiendo tu primer ingreso o gasto.'}
@@ -355,7 +351,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
             {Object.keys(filters).length > 0 ? (
               <button
                 onClick={handleResetFilters}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-2 bg-[#F3F5F4] hover:bg-[#EAEDEB] text-[#11181C] rounded-full text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Restablecer filtros</span>
@@ -363,7 +359,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
             ) : (
               <button
                 onClick={() => handleOpenNew('INCOME')}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                className="px-4 py-2 bg-[#A3F732] hover:bg-[#92E81E] text-[#0F1705] rounded-full text-xs font-semibold transition-colors cursor-pointer"
               >
                 Registrar primer movimiento
               </button>
@@ -372,17 +368,15 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
         ) : (
           <>
             {/* MOBILE VIEW (md:hidden): Touch-Friendly Transaction Cards */}
-            <div className="block md:hidden divide-y divide-slate-100">
+            <div className="block md:hidden divide-y divide-[#EAEDEB]">
               {transactions.map((tx) => {
                 const isIncome = tx.type === 'INCOME';
                 const isTransfer = tx.type === 'TRANSFER';
-                const pmLabel = formatPaymentMethod(tx.paymentMethod);
-                const recLabel = formatRecurrence(tx.recurrence);
 
                 return (
                   <div
                     key={tx.id}
-                    className="p-3.5 hover:bg-slate-50 transition-colors active:bg-slate-100/70"
+                    className="p-3.5 hover:bg-[#F6F8F7] transition-colors active:bg-[#F3F5F4]"
                   >
                     <div
                       className="flex items-start justify-between gap-3 cursor-pointer"
@@ -390,28 +384,28 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
-                          className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0 shadow-2xs"
+                          className="w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs text-white shrink-0"
                           style={{
                             backgroundColor:
                               tx.category?.color ||
-                              (isIncome ? '#059669' : isTransfer ? '#0D9488' : '#E11D48'),
+                              (isIncome ? '#16A34A' : isTransfer ? '#0284C7' : '#E11D48'),
                           }}
                         >
                           {tx.category?.name ? tx.category.name.charAt(0).toUpperCase() : (isIncome ? '+' : '-')}
                         </div>
 
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-bold text-slate-900 truncate leading-tight">
+                          <p className="text-xs sm:text-sm font-semibold text-[#11181C] truncate leading-tight">
                             {tx.description || tx.category?.name || (isIncome ? 'Ingreso' : 'Gasto')}
                           </p>
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5 flex-wrap">
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#9BA1A6] mt-0.5 flex-wrap">
                             <span>{tx.date}</span>
                             <span>·</span>
                             <span>{tx.account?.name || 'Principal'}</span>
                             {tx.category?.name && (
                               <>
                                 <span>·</span>
-                                <span className="font-medium text-slate-600 truncate">{tx.category.name}</span>
+                                <span className="font-medium text-[#687076] truncate">{tx.category.name}</span>
                               </>
                             )}
                           </div>
@@ -420,24 +414,24 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
 
                       <div className="text-right shrink-0">
                         <span
-                          className={`text-xs sm:text-sm font-bold font-mono tabular-nums block ${
-                            isIncome ? 'text-emerald-600' : isTransfer ? 'text-teal-700' : 'text-slate-900'
+                          className={`text-xs sm:text-sm font-bold tabular-nums block ${
+                            isIncome ? 'text-[#16A34A]' : isTransfer ? 'text-sky-600' : 'text-[#11181C]'
                           }`}
                         >
                           {isIncome ? '+' : isTransfer ? '' : '-'}{format(tx.amount, tx.account?.currency || preferredCurrency)}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-semibold block">
+                        <span className="text-[10px] text-[#9BA1A6] font-medium block">
                           {tx.account?.currency || preferredCurrency}
                         </span>
                       </div>
                     </div>
 
                     {/* Mobile Quick Action Buttons Bar */}
-                    <div className="flex items-center justify-end gap-1 mt-2 pt-2 border-t border-slate-50">
+                    <div className="flex items-center justify-end gap-1 mt-2 pt-2 border-t border-[#F3F5F4]">
                       <button
                         type="button"
                         onClick={() => handleOpenDetail(tx)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 text-[11px] font-semibold text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4] rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Detalle</span>
@@ -445,7 +439,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(tx)}
-                        className="px-2.5 py-1 text-[11px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
+                        className="px-2.5 py-1 text-[11px] font-semibold text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4] rounded-lg transition-colors flex items-center gap-1 cursor-pointer"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                         <span>Editar</span>
@@ -468,7 +462,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-slate-500 font-bold uppercase tracking-wider text-[10px]">
+                  <tr className="bg-[#F6F8F7] border-b border-[#EAEDEB] text-[#687076] font-semibold uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-4">Fecha</th>
                     <th className="py-3 px-4">Tipo</th>
                     <th className="py-3 px-4">Descripción</th>
@@ -478,7 +472,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                     <th className="py-3 px-4 text-center">Acciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#F3F5F4]">
                   {transactions.map((tx) => {
                     const isIncome = tx.type === 'INCOME';
                     const pmLabel = formatPaymentMethod(tx.paymentMethod);
@@ -487,13 +481,13 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                     return (
                       <tr
                         key={tx.id}
-                        className="hover:bg-slate-50/80 transition-colors group cursor-pointer"
+                        className="hover:bg-[#F6F8F7] transition-colors group cursor-pointer"
                         onClick={() => handleOpenDetail(tx)}
                       >
                         {/* Fecha */}
-                        <td className="py-3.5 px-4 whitespace-nowrap text-slate-600 font-medium">
+                        <td className="py-3.5 px-4 whitespace-nowrap text-[#687076] font-medium">
                           <div className="flex items-center gap-1.5">
-                            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                            <Calendar className="w-3.5 h-3.5 text-[#9BA1A6]" />
                             <span>{tx.date}</span>
                           </div>
                         </td>
@@ -504,8 +498,8 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                             <div
                               className={`w-6 h-6 rounded-lg flex items-center justify-center ${
                                 isIncome
-                                  ? 'bg-emerald-100 text-emerald-700'
-                                  : 'bg-rose-100 text-rose-700'
+                                  ? 'bg-[#ECFCCB] text-[#3F6212]'
+                                  : 'bg-rose-50 text-rose-600'
                               }`}
                             >
                               {isIncome ? (
@@ -516,7 +510,7 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                             </div>
                             <span
                               className={`font-semibold ${
-                                isIncome ? 'text-emerald-700' : 'text-rose-700'
+                                isIncome ? 'text-[#3F6212]' : 'text-rose-600'
                               }`}
                             >
                               {isIncome ? 'Ingreso' : 'Gasto'}
@@ -527,22 +521,22 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                         {/* Descripción & Notas */}
                         <td className="py-3.5 px-4">
                           <div className="max-w-xs sm:max-w-sm truncate">
-                            <p className="font-semibold text-slate-900 truncate">
+                            <p className="font-semibold text-[#11181C] truncate">
                               {tx.description}
                             </p>
                             <div className="flex items-center gap-2 mt-0.5">
                               {isIncome && recLabel && (
-                                <span className="text-[10px] text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded font-medium">
+                                <span className="text-[10px] text-[#3F6212] bg-[#ECFCCB] px-1.5 py-0.2 rounded font-medium">
                                   {recLabel}
                                 </span>
                               )}
                               {!isIncome && pmLabel && (
-                                <span className="text-[10px] text-slate-500 bg-slate-100 px-1.5 py-0.2 rounded">
+                                <span className="text-[10px] text-[#687076] bg-[#F3F5F4] px-1.5 py-0.2 rounded">
                                   {pmLabel}
                                 </span>
                               )}
                               {tx.notes && (
-                                <span className="text-[10px] text-slate-400 italic truncate">
+                                <span className="text-[10px] text-[#9BA1A6] italic truncate">
                                   "{tx.notes}"
                                 </span>
                               )}
@@ -557,22 +551,22 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                               <span
                                 className="w-2 h-2 rounded-full shrink-0"
                                 style={{
-                                  backgroundColor: tx.category.color || '#6B7280',
+                                  backgroundColor: tx.category.color || '#687076',
                                 }}
                               />
-                              <span className="font-medium text-slate-700">
+                              <span className="font-medium text-[#11181C]">
                                 {tx.category.name}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-slate-400">-</span>
+                            <span className="text-[#9BA1A6]">-</span>
                           )}
                         </td>
 
                         {/* Cuenta */}
-                        <td className="py-3.5 px-4 whitespace-nowrap text-slate-600">
+                        <td className="py-3.5 px-4 whitespace-nowrap text-[#687076]">
                           <div className="flex items-center gap-1.5">
-                            <CreditCard className="w-3.5 h-3.5 text-slate-400" />
+                            <CreditCard className="w-3.5 h-3.5 text-[#9BA1A6]" />
                             <span>{tx.account?.name || 'Principal'}</span>
                           </div>
                         </td>
@@ -580,13 +574,13 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                         {/* Monto */}
                         <td className="py-3.5 px-4 whitespace-nowrap text-right">
                           <span
-                            className={`text-sm font-bold ${
-                              isIncome ? 'text-emerald-600' : 'text-rose-600'
+                            className={`text-sm font-bold tabular-nums ${
+                              isIncome ? 'text-[#16A34A]' : 'text-rose-600'
                             }`}
                           >
                             {isIncome ? '+' : '-'}{format(tx.amount, tx.account?.currency || preferredCurrency)}
                           </span>
-                          <span className="text-[10px] text-slate-400 block font-semibold">
+                          <span className="text-[10px] text-[#9BA1A6] block font-medium">
                             {tx.account?.currency || preferredCurrency}
                           </span>
                         </td>
@@ -600,21 +594,21 @@ export const FinancialHistoryView: React.FC<FinancialHistoryViewProps> = () => {
                             <button
                               onClick={() => handleOpenDetail(tx)}
                               title="Ver detalle del movimiento"
-                              className="p-1.5 text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-[#9BA1A6] hover:text-[#11181C] hover:bg-[#F3F5F4] rounded-lg transition-colors cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => handleOpenEdit(tx)}
                               title="Editar movimiento"
-                              className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-[#9BA1A6] hover:text-[#11181C] hover:bg-[#F3F5F4] rounded-lg transition-colors cursor-pointer"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => setDeleteConfirmId(tx.id)}
                               title="Eliminar movimiento"
-                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                              className="p-1.5 text-[#9BA1A6] hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>

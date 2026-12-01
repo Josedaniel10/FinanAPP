@@ -21,6 +21,7 @@ import { Category, CategoryType, CreateCategoryPayload } from '../types';
 import { categoryService } from '../services/category.service';
 import { CategoryModal } from './CategoryModal';
 import { useAuth } from '../../auth/hooks/useAuth';
+import { KpiCardsSkeleton, CategoriesGridSkeleton } from '../../../shared/components/PageSkeletons';
 
 export const CategoriesView: React.FC = () => {
   const { user } = useAuth();
@@ -176,15 +177,10 @@ export const CategoriesView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
-              <Tag className="w-5 h-5" />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
-              Categorías Financieras
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <h1 className="text-2xl sm:text-[26px] font-bold text-[#11181C] tracking-tight">
+            Categorías Financieras
+          </h1>
+          <p className="text-xs sm:text-sm text-[#687076] mt-0.5">
             Gestiona y clasifica tus ingresos y gastos con categorías personalizadas y predefinidas.
           </p>
         </div>
@@ -193,7 +189,7 @@ export const CategoriesView: React.FC = () => {
           <button
             type="button"
             onClick={loadCategories}
-            className="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors shadow-xs cursor-pointer"
+            className="p-2.5 rounded-full border border-[#EAEDEB] bg-white text-[#687076] hover:bg-[#F3F5F4] hover:text-[#11181C] transition-colors cursor-pointer"
             title="Actualizar lista"
             aria-label="Actualizar lista"
           >
@@ -202,7 +198,7 @@ export const CategoriesView: React.FC = () => {
           <button
             type="button"
             onClick={handleOpenCreate}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#A3F732] hover:bg-[#92E81E] text-[#0F1705] text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Nueva Categoría</span>
@@ -216,20 +212,20 @@ export const CategoriesView: React.FC = () => {
           className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 text-xs animate-in fade-in duration-200 ${
             feedback.type === 'error'
               ? 'bg-rose-50 border-rose-200 text-rose-800'
-              : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              : 'bg-[#ECFCCB] border-[#A3F732]/60 text-[#3F6212]'
           }`}
         >
           <div className="flex items-center gap-2">
             {feedback.type === 'error' ? (
               <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-[#3F6212]" />
             )}
             <span>{feedback.message}</span>
           </div>
           <button
             onClick={() => setFeedback(null)}
-            className="text-slate-400 hover:text-slate-700 p-1 rounded-lg cursor-pointer"
+            className="text-[#687076] hover:text-[#11181C] p-1 rounded-lg cursor-pointer"
           >
             &times;
           </button>
@@ -237,55 +233,59 @@ export const CategoriesView: React.FC = () => {
       )}
 
       {/* Stats Cards */}
+      {loading ? (
+        <KpiCardsSkeleton count={4} columnsClass="grid-cols-2 sm:grid-cols-4 gap-3.5" />
+      ) : (
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <div className="flex items-center justify-between text-[#687076] text-xs">
             <span>Total Categorías</span>
-            <Layers className="w-4 h-4 text-slate-400" />
+            <Layers className="w-4 h-4 text-[#9BA1A6]" />
           </div>
-          <p className="text-xl font-extrabold text-slate-900 mt-2">{stats.total}</p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Disponibles para ti</p>
+          <p className="text-xl font-bold text-[#11181C] tabular-nums mt-2">{stats.total}</p>
+          <p className="text-[11px] text-[#9BA1A6] mt-0.5">Disponibles para ti</p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <div className="flex items-center justify-between text-[#687076] text-xs">
             <span>De Gasto</span>
             <TrendingDown className="w-4 h-4 text-rose-500" />
           </div>
-          <p className="text-xl font-extrabold text-rose-600 mt-2">{stats.expenses}</p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Egresos y compras</p>
+          <p className="text-xl font-bold text-rose-600 tabular-nums mt-2">{stats.expenses}</p>
+          <p className="text-[11px] text-[#9BA1A6] mt-0.5">Egresos y compras</p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <div className="flex items-center justify-between text-[#687076] text-xs">
             <span>De Ingreso</span>
-            <TrendingUp className="w-4 h-4 text-emerald-500" />
+            <TrendingUp className="w-4 h-4 text-[#16A34A]" />
           </div>
-          <p className="text-xl font-extrabold text-emerald-600 mt-2">{stats.incomes}</p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Salarios y dividendos</p>
+          <p className="text-xl font-bold text-[#16A34A] tabular-nums mt-2">{stats.incomes}</p>
+          <p className="text-[11px] text-[#9BA1A6] mt-0.5">Salarios y dividendos</p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <div className="flex items-center justify-between text-[#687076] text-xs">
             <span>Personalizadas</span>
-            <Tag className="w-4 h-4 text-teal-500" />
+            <Tag className="w-4 h-4 text-[#11181C]" />
           </div>
-          <p className="text-xl font-extrabold text-teal-700 mt-2">{stats.custom}</p>
-          <p className="text-[10px] text-slate-400 mt-0.5">Creadas por tu cuenta</p>
+          <p className="text-xl font-bold text-[#11181C] tabular-nums mt-2">{stats.custom}</p>
+          <p className="text-[11px] text-[#9BA1A6] mt-0.5">Creadas por tu cuenta</p>
         </div>
       </div>
+      )}
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
         {/* Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <button
             type="button"
             onClick={() => setActiveFilter('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
               activeFilter === 'ALL'
-                ? 'bg-slate-900 text-white shadow-xs'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#11181C] text-white'
+                : 'text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4]'
             }`}
           >
             Todas ({categories.length})
@@ -293,10 +293,10 @@ export const CategoriesView: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveFilter('EXPENSE')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeFilter === 'EXPENSE'
-                ? 'bg-rose-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-rose-700 hover:bg-rose-50'
+                ? 'bg-rose-600 text-white'
+                : 'text-[#687076] hover:text-rose-700 hover:bg-rose-50'
             }`}
           >
             <TrendingDown className="w-3.5 h-3.5" />
@@ -305,10 +305,10 @@ export const CategoriesView: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveFilter('INCOME')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeFilter === 'INCOME'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-emerald-700 hover:bg-emerald-50'
+                ? 'bg-[#A3F732] text-[#0F1705]'
+                : 'text-[#687076] hover:text-[#3F6212] hover:bg-[#ECFCCB]'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -317,10 +317,10 @@ export const CategoriesView: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveFilter('CUSTOM')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
               activeFilter === 'CUSTOM'
-                ? 'bg-teal-600 text-white shadow-xs'
-                : 'text-slate-600 hover:text-teal-700 hover:bg-teal-50'
+                ? 'bg-[#11181C] text-[#A3F732]'
+                : 'text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4]'
             }`}
           >
             <Tag className="w-3.5 h-3.5" />
@@ -330,10 +330,10 @@ export const CategoriesView: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveFilter('EXCLUDED')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
                 activeFilter === 'EXCLUDED'
-                  ? 'bg-amber-600 text-white shadow-xs'
-                  : 'text-slate-600 hover:text-amber-700 hover:bg-amber-50'
+                  ? 'bg-amber-600 text-white'
+                  : 'text-[#687076] hover:text-amber-700 hover:bg-amber-50'
               }`}
             >
               <EyeOff className="w-3.5 h-3.5" />
@@ -344,23 +344,20 @@ export const CategoriesView: React.FC = () => {
 
         {/* Search input */}
         <div className="relative min-w-[220px]">
-          <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-[#9BA1A6] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Buscar por nombre..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+            className="w-full pl-9 pr-3 py-2 text-xs bg-[#F6F8F7] border border-[#EAEDEB] rounded-full focus:outline-hidden focus:ring-2 focus:ring-[#A3F732]/50 focus:bg-white text-[#11181C]"
           />
         </div>
       </div>
 
       {/* Categories Grid */}
       {loading ? (
-        <div className="py-20 text-center text-xs text-slate-400">
-          <RefreshCw className="w-6 h-6 animate-spin mx-auto mb-2 text-emerald-600" />
-          Cargando tus categorías...
-        </div>
+        <CategoriesGridSkeleton />
       ) : filteredCategories.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {filteredCategories.map((cat) => {
@@ -371,26 +368,26 @@ export const CategoriesView: React.FC = () => {
             return (
               <div
                 key={cat.id}
-                className={`bg-white rounded-2xl p-4 border shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
+                className={`bg-white rounded-3xl p-4 sm:p-5 border shadow-[0_1px_2px_rgba(17,24,28,0.03)] hover:shadow-sm transition-all flex flex-col justify-between ${
                   isExcludedView
-                    ? 'border-amber-200/90 bg-amber-50/20'
-                    : 'border-slate-200'
+                    ? 'border-amber-200 bg-amber-50/20'
+                    : 'border-[#EAEDEB]'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-3">
                     <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-xs"
-                      style={{ backgroundColor: cat.color || '#059669' }}
+                      className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm"
+                      style={{ backgroundColor: cat.color || '#11181C' }}
                     >
                       {cat.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex items-center gap-1.5">
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                        className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                           isExpense
-                            ? 'bg-rose-50 text-rose-700 border border-rose-100'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-100'
+                            ? 'bg-rose-50 text-rose-700'
+                            : 'bg-[#ECFCCB] text-[#3F6212]'
                         }`}
                       >
                         {isExpense ? 'Gasto' : 'Ingreso'}
@@ -398,24 +395,24 @@ export const CategoriesView: React.FC = () => {
                     </div>
                   </div>
 
-                  <h3 className="text-sm font-bold text-slate-900 truncate" title={cat.name}>
+                  <h3 className="text-sm font-bold text-[#11181C] truncate" title={cat.name}>
                     {cat.name}
                   </h3>
 
-                  <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-400">
+                  <div className="mt-2 flex items-center gap-2 text-[11px] text-[#687076]">
                     {isExcludedView ? (
                       <span className="inline-flex items-center gap-1 text-amber-600 font-medium">
                         <EyeOff className="w-3 h-3" />
                         Oculta de tu lista
                       </span>
                     ) : isCustom ? (
-                      <span className="inline-flex items-center gap-1 text-teal-600 font-medium">
-                        <Tag className="w-3 h-3" />
+                      <span className="inline-flex items-center gap-1 text-[#11181C] font-medium">
+                        <Tag className="w-3 h-3 text-[#687076]" />
                         Personalizada
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-                        <Globe className="w-3 h-3 text-emerald-600" />
+                      <span className="inline-flex items-center gap-1 text-[#3F6212] font-medium">
+                        <Globe className="w-3 h-3 text-[#16A34A]" />
                         {isAdmin ? 'Sistema (Global)' : 'Predeterminada'}
                       </span>
                     )}
@@ -423,12 +420,12 @@ export const CategoriesView: React.FC = () => {
                 </div>
 
                 {/* Actions footer */}
-                <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-end gap-1">
+                <div className="pt-3 mt-3 border-t border-[#F3F5F4] flex items-center justify-end gap-1">
                   {isExcludedView ? (
                     <button
                       type="button"
                       onClick={() => handleRestore(cat)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full bg-[#ECFCCB] text-[#3F6212] hover:bg-[#D9F99D] transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
                       <span>Restaurar para mí</span>
@@ -438,7 +435,7 @@ export const CategoriesView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(cat)}
-                        className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                        className="p-2 text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4] rounded-full transition-colors cursor-pointer"
                         title="Editar categoría"
                         aria-label="Editar categoría"
                       >
@@ -447,7 +444,7 @@ export const CategoriesView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDelete(cat)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-2 text-[#687076] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
                         title="Eliminar categoría"
                         aria-label="Eliminar categoría"
                       >
@@ -459,7 +456,7 @@ export const CategoriesView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(cat)}
-                        className="p-1.5 text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-2 text-[#3F6212] hover:bg-[#ECFCCB] rounded-full transition-colors cursor-pointer"
                         title="Editar categoría global (para todos)"
                         aria-label="Editar categoría global"
                       >
@@ -468,7 +465,7 @@ export const CategoriesView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDelete(cat)}
-                        className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        className="p-2 text-[#687076] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
                         title="Eliminar categoría global (para todos)"
                         aria-label="Eliminar categoría global"
                       >
@@ -479,7 +476,7 @@ export const CategoriesView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDelete(cat)}
-                      className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                      className="flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#687076] hover:text-rose-600 hover:bg-rose-50 rounded-full transition-colors cursor-pointer"
                       title="Eliminar categoría de mi lista personal"
                       aria-label="Eliminar categoría de mi lista personal"
                     >
@@ -493,14 +490,14 @@ export const CategoriesView: React.FC = () => {
           })}
         </div>
       ) : (
-        <div className="bg-white rounded-3xl p-10 border border-dashed border-slate-300 text-center max-w-md mx-auto space-y-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+        <div className="bg-white rounded-3xl p-10 border border-dashed border-[#EAEDEB] text-center max-w-md mx-auto space-y-3">
+          <div className="w-12 h-12 rounded-2xl bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center mx-auto">
             {activeFilter === 'EXCLUDED' ? <EyeOff className="w-6 h-6 text-amber-500" /> : <Tag className="w-6 h-6" />}
           </div>
-          <h3 className="text-sm font-bold text-slate-800">
+          <h3 className="text-sm font-bold text-[#11181C]">
             {activeFilter === 'EXCLUDED' ? 'No tienes categorías ocultas' : 'No se encontraron categorías'}
           </h3>
-          <p className="text-xs text-slate-500 leading-relaxed">
+          <p className="text-xs text-[#687076] leading-relaxed">
             {activeFilter === 'EXCLUDED'
               ? 'Todas las categorías predeterminadas del sistema están activas y visibles en tu cuenta.'
               : 'Prueba ajustando los filtros o crea una nueva categoría personalizada para tus movimientos.'}
@@ -509,7 +506,7 @@ export const CategoriesView: React.FC = () => {
             <button
               type="button"
               onClick={handleOpenCreate}
-              className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors shadow-xs cursor-pointer"
+              className="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#A3F732] text-[#0F1705] text-xs font-semibold hover:bg-[#92E81E] transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Crear Categoría</span>

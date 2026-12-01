@@ -57,9 +57,9 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       case 'WARNING':
         return <AlertTriangle className="w-4 h-4 text-amber-600" />;
       case 'SUCCESS':
-        return <CheckCircle2 className="w-4 h-4 text-emerald-600" />;
+        return <CheckCircle2 className="w-4 h-4 text-[#3F6212]" />;
       default:
-        return <Sparkles className="w-4 h-4 text-teal-600" />;
+        return <Sparkles className="w-4 h-4 text-[#11181C]" />;
     }
   };
 
@@ -70,9 +70,9 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       case 'WARNING':
         return 'bg-amber-50 border-amber-200';
       case 'SUCCESS':
-        return 'bg-emerald-50 border-emerald-200';
+        return 'bg-[#ECFCCB] border-[#A3F732]/60';
       default:
-        return 'bg-teal-50 border-teal-200';
+        return 'bg-[#F6F8F7] border-[#EAEDEB]';
     }
   };
 
@@ -80,56 +80,51 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     <DSBottomSheet
       isOpen={isOpen}
       onClose={onClose}
+      size="md"
+      maxHeight="90"
       title={
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center shrink-0">
             <Bell className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-base font-extrabold text-slate-900 block leading-tight">
-              Notificaciones y Alertas
+            <span className="text-base font-extrabold text-[#11181C] block leading-tight">
+              Notificaciones y alertas
             </span>
-            <span className="text-[11px] text-slate-400 font-normal block">
+            <span className="text-[11px] text-[#687076] font-normal block">
               Actividad financiera y alertas preventivas
             </span>
           </div>
         </div>
       }
+      footer={
+        <DSButton type="button" variant="outline" size="md" fullWidth onClick={onClose}>
+          Entendido
+        </DSButton>
+      }
     >
-      <div className="space-y-3 pb-6">
+      <div className="space-y-3">
         {notificationList.map((notif) => (
           <div
             key={notif.id}
-            className={`p-3.5 rounded-2xl border ${getBg(notif.type)} flex items-start gap-3 shadow-2xs`}
+            className={`p-4 rounded-2xl border ${getBg(notif.type)} flex items-start gap-3`}
           >
             <div className="mt-0.5 shrink-0">{getIcon(notif.type)}</div>
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-xs font-bold text-slate-900 truncate">
+                <p className="text-xs font-bold text-[#11181C] truncate">
                   {notif.title}
                 </p>
-                <span className="text-[10px] text-slate-400 shrink-0 font-mono">
+                <span className="text-[10px] text-[#9BA1A6] shrink-0">
                   {notif.time}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">
+              <p className="text-[11px] text-[#687076] leading-relaxed mt-1">
                 {notif.message}
               </p>
             </div>
           </div>
         ))}
-
-        <div className="pt-2">
-          <DSButton
-            type="button"
-            variant="outline"
-            size="md"
-            className="w-full"
-            onClick={onClose}
-          >
-            Entendido
-          </DSButton>
-        </div>
       </div>
     </DSBottomSheet>
   );

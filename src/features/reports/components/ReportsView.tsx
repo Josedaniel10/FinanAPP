@@ -23,6 +23,7 @@ import {
 import { DSButton, DSChip, DSInput } from '../../../design-system';
 import { showToast } from '../../../stores/toastStore';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
+import { ReportsContentSkeleton, HistoryListSkeleton } from '../../../shared/components/PageSkeletons';
 
 // Visual Chart Components - Kept strictly to the most intuitive charts
 import { CashFlowChart } from './charts/CashFlowChart';
@@ -200,16 +201,10 @@ export const ReportsView: React.FC = () => {
       {/* Header and Export Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
-          <div className="flex items-center gap-2 text-emerald-700 mb-1">
-            <PieChart className="w-5 h-5" />
-            <span className="text-xs font-bold uppercase tracking-wider">
-              Inteligencia Financiera
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-[26px] font-bold text-[#11181C] tracking-tight">
             Reportes & Analíticas
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-[#687076] mt-0.5">
             Visualiza tu flujo de caja, distribución de gastos y balance contable de forma clara y directa.
           </p>
         </div>
@@ -220,7 +215,7 @@ export const ReportsView: React.FC = () => {
             variant="outline"
             size="md"
             className="min-h-[42px]"
-            leftIcon={<Download className="w-4 h-4 text-emerald-600" />}
+            leftIcon={<Download className="w-4 h-4 text-[#11181C]" />}
             onClick={handleDownloadPDF}
           >
             Descargar PDF
@@ -238,38 +233,34 @@ export const ReportsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Period Selection & Slicers Bar (Clean & Minimalist, with Advanced Filters Button) */}
-      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-slate-200/90 shadow-2xs space-y-3.5 no-print">
-        {/* Top line: Period Label + Currency + Toggle Button */}
+      {/* Period Selection & Slicers Bar */}
+      <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] space-y-3.5 no-print">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-              Periodo
-            </span>
-            <span className="text-xs text-slate-400 font-mono">
+            <span className="text-xs font-semibold text-[#11181C]">Periodo</span>
+            <span className="text-xs text-[#9BA1A6] font-mono">
               ({dateRange.startDate} — {dateRange.endDate})
             </span>
           </div>
 
           <div className="flex items-center gap-2 self-start sm:self-auto">
-            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F3F5F4] text-[#11181C]">
               {preferredCurrency}
             </span>
 
-            {/* Advanced Filters Button */}
             <button
               type="button"
               onClick={() => setShowAdvancedFilters((prev) => !prev)}
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full border transition-all cursor-pointer ${
                 showAdvancedFilters || activeAdvancedFiltersCount > 0
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300 shadow-2xs'
-                  : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  ? 'bg-[#11181C] text-white border-[#11181C]'
+                  : 'bg-[#F6F8F7] text-[#687076] border-[#EAEDEB] hover:text-[#11181C] hover:bg-[#F3F5F4]'
               }`}
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-600" />
+              <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filtros avanzados</span>
               {activeAdvancedFiltersCount > 0 && (
-                <span className="w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="w-5 h-5 rounded-full bg-[#A3F732] text-[#0F1705] text-[10px] font-bold flex items-center justify-center">
                   {activeAdvancedFiltersCount}
                 </span>
               )}
@@ -279,31 +270,11 @@ export const ReportsView: React.FC = () => {
 
         {/* Clean Period Chips */}
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
-          <DSChip
-            label="Este Mes"
-            isActive={period === 'THIS_MONTH'}
-            onClick={() => setPeriod('THIS_MONTH')}
-          />
-          <DSChip
-            label="Mes Anterior"
-            isActive={period === 'LAST_MONTH'}
-            onClick={() => setPeriod('LAST_MONTH')}
-          />
-          <DSChip
-            label="Últimos 3 Meses"
-            isActive={period === 'LAST_3_MONTHS'}
-            onClick={() => setPeriod('LAST_3_MONTHS')}
-          />
-          <DSChip
-            label="Este Año"
-            isActive={period === 'THIS_YEAR'}
-            onClick={() => setPeriod('THIS_YEAR')}
-          />
-          <DSChip
-            label="Todo el Historial"
-            isActive={period === 'ALL'}
-            onClick={() => setPeriod('ALL')}
-          />
+          <DSChip label="Este Mes" isActive={period === 'THIS_MONTH'} onClick={() => setPeriod('THIS_MONTH')} />
+          <DSChip label="Mes Anterior" isActive={period === 'LAST_MONTH'} onClick={() => setPeriod('LAST_MONTH')} />
+          <DSChip label="Últimos 3 Meses" isActive={period === 'LAST_3_MONTHS'} onClick={() => setPeriod('LAST_3_MONTHS')} />
+          <DSChip label="Este Año" isActive={period === 'THIS_YEAR'} onClick={() => setPeriod('THIS_YEAR')} />
+          <DSChip label="Todo el Historial" isActive={period === 'ALL'} onClick={() => setPeriod('ALL')} />
           <DSChip
             label="Personalizado"
             isActive={period === 'CUSTOM'}
@@ -314,60 +285,37 @@ export const ReportsView: React.FC = () => {
           />
         </div>
 
-        {/* Active Applied Filter Badges (Shown only when secondary filters are active) */}
         {activeAdvancedFiltersCount > 0 && (
-          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-slate-100 text-xs">
-            <span className="text-[11px] text-slate-400 font-medium">Filtros aplicados:</span>
+          <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-[#F3F5F4] text-xs">
+            <span className="text-[11px] text-[#9BA1A6] font-medium">Filtros aplicados:</span>
             {selectedAccountId !== 'ALL' && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFCCB] text-[#3F6212] font-semibold">
                 <span>Cuenta: {accounts.find((a) => a.id === selectedAccountId)?.name || 'Seleccionada'}</span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedAccountId('ALL')}
-                  className="hover:text-emerald-950 cursor-pointer"
-                  title="Quitar filtro de cuenta"
-                >
+                <button type="button" onClick={() => setSelectedAccountId('ALL')} className="hover:text-[#0F1705] cursor-pointer" title="Quitar filtro de cuenta">
                   <X className="w-3 h-3" />
                 </button>
               </span>
             )}
             {selectedType !== 'ALL' && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
-                <span>
-                  Tipo: {selectedType === 'INCOME' ? 'Ingresos' : selectedType === 'EXPENSE' ? 'Gastos' : 'Transferencias'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedType('ALL')}
-                  className="hover:text-emerald-950 cursor-pointer"
-                  title="Quitar filtro de tipo"
-                >
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFCCB] text-[#3F6212] font-semibold">
+                <span>Tipo: {selectedType === 'INCOME' ? 'Ingresos' : selectedType === 'EXPENSE' ? 'Gastos' : 'Transferencias'}</span>
+                <button type="button" onClick={() => setSelectedType('ALL')} className="hover:text-[#0F1705] cursor-pointer" title="Quitar filtro de tipo">
                   <X className="w-3 h-3" />
                 </button>
               </span>
             )}
             {selectedCategoryName && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFCCB] text-[#3F6212] font-semibold">
                 <span>Categoría: {selectedCategoryName}</span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategoryName(null)}
-                  className="hover:text-emerald-950 cursor-pointer"
-                  title="Quitar filtro de categoría"
-                >
+                <button type="button" onClick={() => setSelectedCategoryName(null)} className="hover:text-[#0F1705] cursor-pointer" title="Quitar filtro de categoría">
                   <X className="w-3 h-3" />
                 </button>
               </span>
             )}
             {searchQuery && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFCCB] text-[#3F6212] font-semibold">
                 <span>Texto: "{searchQuery}"</span>
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  className="hover:text-emerald-950 cursor-pointer"
-                  title="Quitar búsqueda"
-                >
+                <button type="button" onClick={() => setSearchQuery('')} className="hover:text-[#0F1705] cursor-pointer" title="Quitar búsqueda">
                   <X className="w-3 h-3" />
                 </button>
               </span>
@@ -375,7 +323,7 @@ export const ReportsView: React.FC = () => {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-slate-800 font-semibold underline underline-offset-2 ml-1 cursor-pointer"
+              className="inline-flex items-center gap-1 text-[11px] text-[#687076] hover:text-[#11181C] font-semibold underline underline-offset-2 ml-1 cursor-pointer"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Restablecer</span>
@@ -383,50 +331,34 @@ export const ReportsView: React.FC = () => {
           </div>
         )}
 
-        {/* COLLAPSIBLE ADVANCED FILTERS: Only visible when clicking the button */}
         {showAdvancedFilters && (
-          <div className="pt-3 border-t border-slate-100 space-y-3">
+          <div className="pt-3 border-t border-[#F3F5F4] space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-slate-700">Opciones de Filtro Avanzado</span>
+              <span className="text-xs font-bold text-[#11181C]">Opciones de Filtro Avanzado</span>
               <button
                 type="button"
                 onClick={() => setShowAdvancedFilters(false)}
-                className="text-xs text-slate-400 hover:text-slate-700 flex items-center gap-1 cursor-pointer"
+                className="text-xs text-[#687076] hover:text-[#11181C] flex items-center gap-1 cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
                 <span>Ocultar filtros</span>
               </button>
             </div>
 
-            {/* Custom Date Pickers if period is CUSTOM */}
             {period === 'CUSTOM' && (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-2xl border border-slate-200">
-                <DSInput
-                  label="Fecha Desde"
-                  type="date"
-                  value={customStart}
-                  onChange={(e) => setCustomStart(e.target.value)}
-                />
-                <DSInput
-                  label="Fecha Hasta"
-                  type="date"
-                  value={customEnd}
-                  onChange={(e) => setCustomEnd(e.target.value)}
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-[#F6F8F7] rounded-2xl border border-[#EAEDEB]">
+                <DSInput label="Fecha Desde" type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)} />
+                <DSInput label="Fecha Hasta" type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)} />
               </div>
             )}
 
-            {/* Secondary Slicers Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {/* Account Filter */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Filtrar por Cuenta
-                </label>
+                <label className="block text-[11px] font-semibold text-[#687076] mb-1">Filtrar por Cuenta</label>
                 <select
                   value={selectedAccountId}
                   onChange={(e) => setSelectedAccountId(e.target.value)}
-                  className="w-full h-10 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                  className="w-full h-10 px-3 text-xs bg-[#F6F8F7] border border-[#EAEDEB] rounded-2xl text-[#11181C] focus:outline-hidden focus:ring-2 focus:ring-[#A3F732]/40 cursor-pointer"
                 >
                   <option value="ALL">Todas las cuentas</option>
                   {accounts.map((acc) => (
@@ -437,15 +369,12 @@ export const ReportsView: React.FC = () => {
                 </select>
               </div>
 
-              {/* Type Filter */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Tipo de Movimiento
-                </label>
+                <label className="block text-[11px] font-semibold text-[#687076] mb-1">Tipo de Movimiento</label>
                 <select
                   value={selectedType}
                   onChange={(e) => setSelectedType(e.target.value as any)}
-                  className="w-full h-10 px-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+                  className="w-full h-10 px-3 text-xs bg-[#F6F8F7] border border-[#EAEDEB] rounded-2xl text-[#11181C] focus:outline-hidden focus:ring-2 focus:ring-[#A3F732]/40 cursor-pointer"
                 >
                   <option value="ALL">Todos los tipos</option>
                   <option value="INCOME">Solo Ingresos (+)</option>
@@ -454,19 +383,16 @@ export const ReportsView: React.FC = () => {
                 </select>
               </div>
 
-              {/* Search Term */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                  Búsqueda por texto
-                </label>
+                <label className="block text-[11px] font-semibold text-[#687076] mb-1">Búsqueda por texto</label>
                 <div className="relative">
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+                  <Search className="w-4 h-4 text-[#9BA1A6] absolute left-3 top-3 pointer-events-none" />
                   <input
                     type="text"
                     placeholder="Descripción, concepto o notas..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full h-10 pl-9 pr-3 text-xs bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-emerald-500"
+                    className="w-full h-10 pl-9 pr-3 text-xs bg-[#F6F8F7] border border-[#EAEDEB] rounded-2xl text-[#11181C] placeholder-[#9BA1A6] focus:outline-hidden focus:ring-2 focus:ring-[#A3F732]/40"
                   />
                 </div>
               </div>
@@ -476,53 +402,55 @@ export const ReportsView: React.FC = () => {
       </div>
 
       {/* Clean Navigation: Overview vs Ledger (no-print) */}
-      <div className="flex items-center justify-between no-print border-b border-slate-200/80 pb-2">
-        <div className="flex items-center gap-1.5 bg-slate-200/60 p-1 rounded-2xl">
+      <div className="flex items-center justify-between no-print border-b border-[#EAEDEB] pb-2.5">
+        <div className="flex items-center gap-1 bg-[#F3F5F4] p-1 rounded-full border border-[#EAEDEB]">
           <button
             type="button"
             onClick={() => setActiveTab('OVERVIEW')}
-            className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'OVERVIEW'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
-            <BarChart3 className="w-3.5 h-3.5 text-emerald-600" />
+            <BarChart3 className="w-3.5 h-3.5" />
             <span>Resumen & Gráficos</span>
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('LEDGER')}
-            className={`flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer whitespace-nowrap ${
+            className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer whitespace-nowrap ${
               activeTab === 'LEDGER'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
-            <FileText className="w-3.5 h-3.5 text-blue-600" />
+            <FileText className="w-3.5 h-3.5" />
             <span>Libro de Movimientos</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 ml-0.5">
+            <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ml-0.5 ${
+              activeTab === 'LEDGER' ? 'bg-white/15 text-[#A3F732]' : 'bg-white text-[#11181C] border border-[#EAEDEB]'
+            }`}>
               {filteredTransactions.length}
             </span>
           </button>
         </div>
 
-        <span className="text-xs text-slate-400 hidden sm:inline font-medium">
+        <span className="text-xs text-[#687076] hidden sm:inline font-medium">
           {filteredTransactions.length} {filteredTransactions.length === 1 ? 'movimiento' : 'movimientos'} registrados
         </span>
       </div>
 
       {/* Executive Printable Document Header (Only appears on PDF / Print) */}
-      <div className="hidden print:block mb-6 border-b pb-4">
+      <div className="hidden print:block mb-6 border-b border-[#EAEDEB] pb-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-black text-slate-900">FinanAPP - Reporte Ejecutivo</h1>
-            <p className="text-xs text-slate-500">
+            <h1 className="text-2xl font-bold text-[#11181C]">Caudal - Reporte Ejecutivo</h1>
+            <p className="text-xs text-[#687076]">
               Plataforma de Control Financiero Personal • Usuario: {user?.name} ({user?.email})
             </p>
           </div>
-          <div className="text-right text-xs text-slate-400">
+          <div className="text-right text-xs text-[#687076]">
             <p>Fecha de Emisión: {new Date().toLocaleDateString('es-ES')}</p>
             <p className="font-mono">
               Periodo: {dateRange.startDate} al {dateRange.endDate}
@@ -531,84 +459,94 @@ export const ReportsView: React.FC = () => {
         </div>
       </div>
 
-      {/* KPI Cards Row (Clean, crisp, legible) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      {isLoading ? (
+        activeTab === 'LEDGER' ? (
+          <div className="bg-white rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] overflow-hidden">
+            <HistoryListSkeleton />
+          </div>
+        ) : (
+          <ReportsContentSkeleton />
+        )
+      ) : (
+      <>
+      {/* KPI Cards Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
         {/* Total Income */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-[#687076] uppercase tracking-wider">
               Total Ingresos
             </p>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-xl bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center">
               <ArrowUpRight className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-emerald-700 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-[#16A34A] mt-2">
             +{format(analytics.totalIncome)}
           </p>
-          <p className="text-[10px] text-slate-400 mt-1">Entradas del periodo</p>
+          <p className="text-[11px] text-[#9BA1A6] mt-1">Entradas del periodo</p>
         </div>
 
         {/* Total Expenses */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold text-rose-600 uppercase tracking-wider">
+            <p className="text-[11px] font-semibold text-[#687076] uppercase tracking-wider">
               Total Gastos
             </p>
-            <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
               <ArrowDownRight className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-rose-700 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-rose-600 mt-2">
             -{format(analytics.totalExpenses)}
           </p>
-          <p className="text-[10px] text-slate-400 mt-1">Salidas del periodo</p>
+          <p className="text-[11px] text-[#9BA1A6] mt-1">Salidas del periodo</p>
         </div>
 
         {/* Net Savings & Savings Rate */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-wider">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <div className="flex items-center justify-between gap-1">
+            <p className="text-[11px] font-semibold text-[#687076] uppercase tracking-wider">
               Balance Neto
             </p>
             <span
-              className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                 analytics.savingsRate >= 20
-                  ? 'bg-emerald-100 text-emerald-800'
+                  ? 'bg-[#ECFCCB] text-[#3F6212]'
                   : analytics.netSavings >= 0
-                  ? 'bg-amber-100 text-amber-800'
-                  : 'bg-rose-100 text-rose-800'
+                  ? 'bg-amber-50 text-amber-700'
+                  : 'bg-rose-50 text-rose-700'
               }`}
             >
               {analytics.savingsRate}% ahorro
             </span>
           </div>
           <p
-            className={`text-xl sm:text-2xl font-black font-mono tabular-nums mt-1 ${
-              analytics.netSavings >= 0 ? 'text-blue-700' : 'text-rose-600'
+            className={`text-xl sm:text-2xl font-bold tabular-nums tracking-tight mt-2 ${
+              analytics.netSavings >= 0 ? 'text-[#11181C]' : 'text-rose-600'
             }`}
           >
             {format(analytics.netSavings)}
           </p>
-          <p className="text-[10px] text-slate-400 mt-1">
+          <p className="text-[11px] text-[#9BA1A6] mt-1">
             {analytics.netSavings >= 0 ? 'Superávit a favor' : 'Déficit del periodo'}
           </p>
         </div>
 
         {/* Daily Average Expense */}
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-              Gasto Promedio Diario
+            <p className="text-[11px] font-semibold text-[#687076] uppercase tracking-wider">
+              Gasto Diario
             </p>
-            <div className="w-7 h-7 rounded-lg bg-slate-50 text-slate-600 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-xl bg-[#F3F5F4] text-[#687076] flex items-center justify-center">
               <Calendar className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight text-[#11181C] mt-2">
             {format(analytics.dailyAverageExpense)}
           </p>
-          <p className="text-[10px] text-slate-400 mt-1">Ritmo de egreso diario</p>
+          <p className="text-[11px] text-[#9BA1A6] mt-1">Ritmo de egreso diario</p>
         </div>
       </div>
 
@@ -617,14 +555,14 @@ export const ReportsView: React.FC = () => {
       ========================================================================== */}
       {activeTab === 'OVERVIEW' && (
         <div className="space-y-6">
-          {/* Chart 1: Cash Flow Evolution (Ingresos vs Gastos) */}
+          {/* Chart 1: Cash Flow Evolution */}
           <CashFlowChart
             monthlyData={analytics.monthlyTrend}
             dailyData={analytics.dailyTrend}
             cumulativeData={analytics.cumulativeTrend}
           />
 
-          {/* Chart 2: Category Donut Chart (Spacious and clear distribution) */}
+          {/* Chart 2: Category Donut Chart */}
           <CategoryDonutChart
             categories={analytics.categoryBreakdown}
             totalExpenses={analytics.totalExpenses}
@@ -643,98 +581,99 @@ export const ReportsView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Highest Expense Highlight */}
             {analytics.highestExpenseTransaction ? (
-              <div className="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="relative overflow-hidden bg-[#11181C] text-white rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                <div className="absolute -right-10 -top-10 w-36 h-36 rounded-full bg-[#A3F732]/15 blur-2xl pointer-events-none" />
+                <div className="relative z-10">
+                  <div className="flex items-center gap-2 text-[#A3F732] text-xs font-bold uppercase tracking-wider mb-2">
                     <Sparkles className="w-4 h-4" />
                     <span>Mayor Gasto Registrado</span>
                   </div>
-                  <h4 className="text-lg font-bold">
+                  <h4 className="text-lg font-bold text-white">
                     {analytics.highestExpenseTransaction.description}
                   </h4>
-                  <p className="text-xs text-slate-300 mt-1">
+                  <p className="text-xs text-white/60 mt-1">
                     {analytics.highestExpenseTransaction.category?.name || 'General'} •{' '}
                     {analytics.highestExpenseTransaction.date} •{' '}
                     {analytics.highestExpenseTransaction.account?.name || 'Cuenta'}
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-700/60 flex items-center justify-between">
-                  <span className="text-xs text-slate-400">Importe</span>
-                  <span className="text-2xl font-black font-mono text-rose-400 tabular-nums">
+                <div className="relative z-10 mt-4 pt-3 border-t border-white/10 flex items-center justify-between">
+                  <span className="text-xs text-white/50">Importe</span>
+                  <span className="text-2xl font-bold tabular-nums text-rose-400">
                     -{format(analytics.highestExpenseTransaction.amount)}
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs flex flex-col items-center justify-center text-center text-slate-400 text-xs">
-                <Sparkles className="w-6 h-6 text-slate-300 mb-1" />
+              <div className="bg-white rounded-3xl p-5 border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] flex flex-col items-center justify-center text-center text-[#9BA1A6] text-xs">
+                <Sparkles className="w-6 h-6 text-[#D8DFDC] mb-1.5" />
                 <span>No hay gastos individuales registrados en este periodo</span>
               </div>
             )}
 
             {/* Quick Metrics Summary */}
-            <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+            <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] flex flex-col justify-between">
               <div>
-                <h4 className="font-bold text-xs uppercase tracking-wider text-slate-500 mb-3">
+                <h4 className="font-bold text-xs uppercase tracking-wider text-[#687076] mb-3">
                   Resumen Contable del Periodo
                 </h4>
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                    <span className="text-[11px] text-slate-500 block">Movimientos Contabilizados</span>
-                    <span className="text-lg font-black font-mono text-slate-900 tabular-nums">
+                  <div className="p-3.5 bg-[#F6F8F7] rounded-2xl border border-[#EAEDEB]">
+                    <span className="text-[11px] text-[#687076] block">Movimientos Contabilizados</span>
+                    <span className="text-lg font-bold tabular-nums text-[#11181C] mt-0.5 block">
                       {filteredTransactions.length}
                     </span>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-                    <span className="text-[11px] text-slate-500 block">Transferencias entre Cuentas</span>
-                    <span className="text-lg font-black font-mono text-blue-700 tabular-nums">
+                  <div className="p-3.5 bg-[#F6F8F7] rounded-2xl border border-[#EAEDEB]">
+                    <span className="text-[11px] text-[#687076] block">Transferencias</span>
+                    <span className="text-lg font-bold tabular-nums text-[#11181C] mt-0.5 block">
                       {format(analytics.totalTransfers)}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Saldo del periodo:</span>
-                <span className="font-bold font-mono text-slate-900">
+              <div className="mt-4 pt-3 border-t border-[#EAEDEB] flex items-center justify-between text-xs">
+                <span className="text-[#687076]">Saldo del periodo:</span>
+                <span className="font-bold tabular-nums text-[#11181C]">
                   {format(analytics.netSavings)}
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Monthly Trend Table (Shown if multi-month to complement the Cash Flow chart) */}
+          {/* Monthly Trend Table */}
           {analytics.monthlyTrend.length > 1 && (
-            <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs">
-              <h3 className="font-bold text-sm text-slate-900 flex items-center gap-2 mb-3">
-                <TrendingUp className="w-4 h-4 text-emerald-600" />
+            <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+              <h3 className="font-bold text-sm text-[#11181C] flex items-center gap-2 mb-3">
+                <TrendingUp className="w-4 h-4 text-[#16A34A]" />
                 <span>Comparativa Mensual de Flujo</span>
               </h3>
               <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                   <thead>
-                    <tr className="border-b border-slate-100 text-slate-400 font-semibold uppercase text-[10px]">
+                    <tr className="border-b border-[#EAEDEB] text-[#687076] font-semibold uppercase text-[10px]">
                       <th className="py-2.5 px-3">Mes</th>
                       <th className="py-2.5 px-3 text-right">Ingresos</th>
                       <th className="py-2.5 px-3 text-right">Gastos</th>
                       <th className="py-2.5 px-3 text-right">Ahorro Neto</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 font-mono">
+                  <tbody className="divide-y divide-[#EAEDEB] tabular-nums">
                     {analytics.monthlyTrend.map((m) => (
-                      <tr key={m.monthLabel} className="hover:bg-slate-50">
-                        <td className="py-2.5 px-3 font-sans font-semibold text-slate-800">
+                      <tr key={m.monthLabel} className="hover:bg-[#F6F8F7] transition-colors">
+                        <td className="py-2.5 px-3 font-semibold text-[#11181C]">
                           {m.monthLabel}
                         </td>
-                        <td className="py-2.5 px-3 text-right text-emerald-600 font-bold">
+                        <td className="py-2.5 px-3 text-right text-[#16A34A] font-semibold">
                           +{format(m.income)}
                         </td>
-                        <td className="py-2.5 px-3 text-right text-rose-600 font-bold">
+                        <td className="py-2.5 px-3 text-right text-rose-600 font-semibold">
                           -{format(m.expense)}
                         </td>
                         <td
-                          className={`py-2.5 px-3 text-right font-black ${
-                            m.savings >= 0 ? 'text-blue-600' : 'text-rose-600'
+                          className={`py-2.5 px-3 text-right font-bold ${
+                            m.savings >= 0 ? 'text-[#11181C]' : 'text-rose-600'
                           }`}
                         >
                           {format(m.savings)}
@@ -750,48 +689,48 @@ export const ReportsView: React.FC = () => {
       )}
 
       {/* =========================================================================
-          SECTION 2: TRANSACTION LEDGER (Available via Tab or always in Print)
+          SECTION 2: TRANSACTION LEDGER
       ========================================================================== */}
       {(activeTab === 'LEDGER' || typeof window !== 'undefined') && (
-        <div className={`bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden ${activeTab !== 'LEDGER' ? 'hidden print:block' : ''}`}>
-          <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+        <div className={`bg-white rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] overflow-hidden ${activeTab !== 'LEDGER' ? 'hidden print:block' : ''}`}>
+          <div className="p-5 border-b border-[#EAEDEB] flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-emerald-600" />
+              <h3 className="font-bold text-base text-[#11181C] flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#16A34A]" />
                 <span>Libro Diario de Movimientos del Periodo</span>
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-[#687076] mt-0.5">
                 Registros contabilizados incluidos en este informe ({filteredTransactions.length} movimientos)
               </p>
             </div>
           </div>
 
           {filteredTransactions.length === 0 ? (
-            <div className="p-10 text-center text-slate-400 text-xs">
+            <div className="p-10 text-center text-[#9BA1A6] text-xs">
               No se encontraron movimientos registrados con los filtros seleccionados.
             </div>
           ) : (
             <>
-              {/* MOBILE VIEW (md:hidden): Compact transaction cards */}
-              <div className="block md:hidden divide-y divide-slate-100">
+              {/* MOBILE VIEW */}
+              <div className="block md:hidden divide-y divide-[#EAEDEB]">
                 {filteredTransactions.map((tx) => {
                   const isIncome = tx.type === 'INCOME';
                   const isTransfer = tx.type === 'TRANSFER';
                   return (
-                    <div key={tx.id} className="p-3.5 hover:bg-slate-50 transition-colors">
+                    <div key={tx.id} className="p-3.5 hover:bg-[#F6F8F7] transition-colors">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                          <p className="text-xs sm:text-sm font-semibold text-[#11181C] truncate">
                             {tx.description || tx.category?.name || (isIncome ? 'Ingreso' : 'Gasto')}
                           </p>
-                          <div className="flex items-center gap-1.5 text-[11px] text-slate-400 mt-0.5 flex-wrap">
-                            <span>{tx.date}</span>
+                          <div className="flex items-center gap-1.5 text-[11px] text-[#9BA1A6] mt-0.5 flex-wrap">
+                            <span className="font-mono">{tx.date}</span>
                             <span>·</span>
                             <span>{tx.account?.name || 'Cuenta'}</span>
                             {tx.category?.name && (
                               <>
                                 <span>·</span>
-                                <span className="text-slate-600 font-medium">{tx.category.name}</span>
+                                <span className="text-[#687076] font-medium">{tx.category.name}</span>
                               </>
                             )}
                           </div>
@@ -799,23 +738,23 @@ export const ReportsView: React.FC = () => {
 
                         <div className="text-right shrink-0">
                           <span
-                            className={`text-xs sm:text-sm font-bold font-mono tabular-nums block ${
+                            className={`text-xs sm:text-sm font-bold tabular-nums block ${
                               isTransfer
-                                ? 'text-blue-700'
+                                ? 'text-sky-600'
                                 : isIncome
-                                ? 'text-emerald-700'
-                                : 'text-rose-700'
+                                ? 'text-[#16A34A]'
+                                : 'text-rose-600'
                             }`}
                           >
                             {isIncome ? '+' : isTransfer ? '⇄ ' : '-'} {format(tx.amount)}
                           </span>
                           <span
-                            className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full inline-block mt-0.5 ${
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full inline-block mt-0.5 ${
                               isTransfer
-                                ? 'bg-blue-100 text-blue-800'
+                                ? 'bg-sky-50 text-sky-700'
                                 : isIncome
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-rose-100 text-rose-800'
+                                ? 'bg-[#ECFCCB] text-[#3F6212]'
+                                : 'bg-rose-50 text-rose-700'
                             }`}
                           >
                             {isTransfer ? 'Transferencia' : isIncome ? 'Ingreso' : 'Gasto'}
@@ -827,11 +766,11 @@ export const ReportsView: React.FC = () => {
                 })}
               </div>
 
-              {/* DESKTOP VIEW (hidden md:block): Full Detailed Table */}
+              {/* DESKTOP VIEW */}
               <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
-                    <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold uppercase text-[10px] tracking-wider">
+                    <tr className="bg-[#F6F8F7] border-b border-[#EAEDEB] text-[#687076] font-semibold uppercase text-[10px] tracking-wider">
                       <th className="py-3 px-4">Fecha</th>
                       <th className="py-3 px-4">Descripción</th>
                       <th className="py-3 px-4">Categoría</th>
@@ -840,46 +779,46 @@ export const ReportsView: React.FC = () => {
                       <th className="py-3 px-4 text-right">Monto</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
+                  <tbody className="divide-y divide-[#EAEDEB] font-medium text-[#11181C]">
                     {filteredTransactions.map((tx) => {
                       const isIncome = tx.type === 'INCOME';
                       const isTransfer = tx.type === 'TRANSFER';
                       return (
-                        <tr key={tx.id} className="hover:bg-slate-50/80 transition-colors">
-                          <td className="py-3 px-4 font-mono text-slate-500 whitespace-nowrap">
+                        <tr key={tx.id} className="hover:bg-[#F6F8F7]/80 transition-colors">
+                          <td className="py-3 px-4 font-mono text-[#687076] whitespace-nowrap">
                             {tx.date}
                           </td>
-                          <td className="py-3 px-4 font-semibold text-slate-900">
+                          <td className="py-3 px-4 font-semibold text-[#11181C]">
                             {tx.description}
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
-                            <span className="text-slate-600">
+                            <span className="text-[#687076]">
                               {tx.category?.name || 'General'}
                             </span>
                           </td>
                           <td className="py-3 px-4 whitespace-nowrap">
                             <span
-                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                              className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
                                 isTransfer
-                                  ? 'bg-blue-100 text-blue-800'
+                                  ? 'bg-sky-50 text-sky-700'
                                   : isIncome
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-rose-100 text-rose-800'
+                                  ? 'bg-[#ECFCCB] text-[#3F6212]'
+                                  : 'bg-rose-50 text-rose-700'
                               }`}
                             >
                               {isTransfer ? 'Transferencia' : isIncome ? 'Ingreso' : 'Gasto'}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-slate-500 whitespace-nowrap">
+                          <td className="py-3 px-4 text-[#687076] whitespace-nowrap">
                             {tx.account?.name || 'Cuenta'}
                           </td>
                           <td
-                            className={`py-3 px-4 text-right font-mono font-bold whitespace-nowrap ${
+                            className={`py-3 px-4 text-right tabular-nums font-bold whitespace-nowrap ${
                               isTransfer
-                                ? 'text-blue-700'
+                                ? 'text-sky-600'
                                 : isIncome
-                                ? 'text-emerald-700'
-                                : 'text-rose-700'
+                                ? 'text-[#16A34A]'
+                                : 'text-rose-600'
                             }`}
                           >
                             {isIncome ? '+' : isTransfer ? '⇄ ' : '-'} {format(tx.amount)}
@@ -894,15 +833,17 @@ export const ReportsView: React.FC = () => {
           )}
 
           {/* Accounting Reconciliation Footer */}
-          <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between text-xs text-slate-500 gap-2">
+          <div className="p-4 bg-[#F6F8F7] border-t border-[#EAEDEB] flex flex-col sm:flex-row sm:items-center justify-between text-xs text-[#687076] gap-2">
             <span>
-              FinanAPP Resumen Contable • Suma Ingresos: +{format(analytics.totalIncome)} | Suma Gastos: -{format(analytics.totalExpenses)}
+              Caudal Resumen Contable • Suma Ingresos: +{format(analytics.totalIncome)} | Suma Gastos: -{format(analytics.totalExpenses)}
             </span>
-            <span className="font-bold text-slate-800 font-mono">
+            <span className="font-bold text-[#11181C] tabular-nums">
               Saldo Neto: {format(analytics.netSavings)}
             </span>
           </div>
         </div>
+      )}
+      </>
       )}
     </div>
   );

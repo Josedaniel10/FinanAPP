@@ -53,14 +53,14 @@ export const TransactionList: React.FC<TransactionListProps> = ({
         {[1, 2, 3].map((i) => (
           <div
             key={i}
-            className="p-4 bg-white rounded-2xl border border-slate-100 shadow-2xs animate-pulse flex items-center gap-3"
+            className="p-4 bg-white rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] animate-pulse flex items-center gap-3"
           >
-            <div className="w-10 h-10 rounded-xl bg-slate-200 shrink-0" />
+            <div className="w-10 h-10 rounded-2xl bg-[#F3F5F4] shrink-0" />
             <div className="flex-1 space-y-2">
-              <div className="h-4 bg-slate-200 rounded w-1/3" />
-              <div className="h-3 bg-slate-100 rounded w-1/2" />
+              <div className="h-4 bg-[#F3F5F4] rounded w-1/3" />
+              <div className="h-3 bg-[#F6F8F7] rounded w-1/2" />
             </div>
-            <div className="h-5 bg-slate-200 rounded w-16" />
+            <div className="h-5 bg-[#F3F5F4] rounded w-16" />
           </div>
         ))}
       </div>
@@ -88,22 +88,22 @@ export const TransactionList: React.FC<TransactionListProps> = ({
           label="Ingresos"
           isActive={filter === 'INCOME'}
           onClick={() => setFilter('INCOME')}
-          icon={<TrendingUp className="w-3.5 h-3.5 text-emerald-500" />}
+          icon={<TrendingUp className="w-3.5 h-3.5 text-[#16A34A]" />}
           count={transactions.filter((t) => t.type === 'INCOME').length}
         />
         <DSChip
           label="Transferencias"
           isActive={filter === 'TRANSFER'}
           onClick={() => setFilter('TRANSFER')}
-          icon={<ArrowLeftRight className="w-3.5 h-3.5 text-blue-500" />}
+          icon={<ArrowLeftRight className="w-3.5 h-3.5 text-sky-600" />}
           count={transactions.filter((t) => t.type === 'TRANSFER').length}
         />
       </div>
 
       {filtered.length === 0 ? (
-        <div className="p-8 text-center bg-white rounded-2xl border border-slate-200/80 my-2">
-          <p className="text-sm font-semibold text-slate-700">Sin movimientos</p>
-          <p className="text-xs text-slate-400 mt-1">
+        <div className="p-8 text-center bg-white rounded-3xl border border-[#EAEDEB] my-2">
+          <p className="text-sm font-semibold text-[#11181C]">Sin movimientos</p>
+          <p className="text-xs text-[#9BA1A6] mt-1">
             No hay registros para el filtro seleccionado.
           </p>
         </div>
@@ -118,16 +118,16 @@ export const TransactionList: React.FC<TransactionListProps> = ({
               <div
                 key={tx.id}
                 onClick={() => onViewDetail?.(tx)}
-                className="bg-white border border-slate-200/80 rounded-2xl p-3.5 shadow-2xs hover:border-slate-300 active:bg-slate-50 transition-all flex items-center justify-between gap-3 cursor-pointer"
+                className="bg-white border border-[#EAEDEB] rounded-2xl p-3.5 shadow-[0_1px_2px_rgba(17,24,28,0.03)] hover:border-[#D8DFDC] active:bg-[#F6F8F7] transition-all flex items-center justify-between gap-3 cursor-pointer"
               >
                 {/* Left: Category Icon with 40x40 container */}
                 <div
                   className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
                     isTransfer
-                      ? 'bg-blue-100 text-blue-700'
+                      ? 'bg-sky-50 text-sky-600'
                       : isIncome
-                      ? 'bg-emerald-100 text-emerald-700'
-                      : 'bg-rose-100 text-rose-700'
+                      ? 'bg-[#ECFCCB] text-[#3F6212]'
+                      : 'bg-rose-50 text-rose-600'
                   }`}
                 >
                   {isTransfer ? (
@@ -141,10 +141,10 @@ export const TransactionList: React.FC<TransactionListProps> = ({
 
                 {/* Middle: Description & Clean Unboxed Metadata */}
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-slate-900 truncate">
+                  <p className="text-sm font-semibold text-[#11181C] truncate">
                     {tx.description}
                   </p>
-                  <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-0.5 truncate">
+                  <div className="flex items-center gap-1.5 text-xs text-[#9BA1A6] mt-0.5 truncate">
                     <span>{tx.category?.name || 'General'}</span>
                     <span aria-hidden="true">·</span>
                     <span className="font-mono">{tx.date}</span>
@@ -161,12 +161,12 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                 <div className="flex items-center gap-1 shrink-0">
                   <div className="text-right mr-1">
                     <span
-                      className={`font-mono tabular-nums font-bold text-sm block ${
+                      className={`tabular-nums font-bold text-sm block ${
                         isTransfer
-                          ? 'text-blue-700'
+                          ? 'text-sky-600'
                           : isIncome
-                          ? 'text-emerald-700'
-                          : 'text-rose-700'
+                          ? 'text-[#16A34A]'
+                          : 'text-rose-600'
                       }`}
                     >
                       {isIncome ? '+' : isTransfer ? '⇄ ' : '-'} $
@@ -184,7 +184,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                       e.stopPropagation();
                       onEdit(tx);
                     }}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-slate-700 active:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#9BA1A6] hover:text-[#11181C] active:bg-[#F3F5F4] rounded-xl transition-colors cursor-pointer"
                     aria-label="Editar"
                   >
                     <Edit2 className="w-4 h-4" />
@@ -196,7 +196,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
                       e.stopPropagation();
                       setDeleteConfirmId(tx.id);
                     }}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-rose-600 active:bg-rose-50 rounded-xl transition-colors cursor-pointer"
+                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#9BA1A6] hover:text-rose-600 active:bg-rose-50 rounded-xl transition-colors cursor-pointer"
                     aria-label="Eliminar"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -213,7 +213,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
           <button
             type="button"
             onClick={onViewAll}
-            className="min-h-[48px] w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="min-h-[48px] w-full py-2.5 px-4 rounded-full bg-[#F3F5F4] hover:bg-[#EAEDEB] text-[#11181C] text-xs font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <span>Ver historial completo</span>
             <ArrowRight className="w-4 h-4" />
@@ -250,7 +250,7 @@ export const TransactionList: React.FC<TransactionListProps> = ({
           </div>
         }
       >
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-[#687076]">
           ¿Estás seguro de que deseas eliminar este movimiento financiero de manera permanente?
         </p>
       </DSModal>

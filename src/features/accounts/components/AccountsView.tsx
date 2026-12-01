@@ -27,6 +27,7 @@ import { showToast } from '../../../stores/toastStore';
 import { useQueryClient } from '@tanstack/react-query';
 import { ACCOUNT_KEYS } from '../hooks/useAccountsQuery';
 import { useCurrency } from '../../../shared/hooks/useCurrency';
+import { KpiCardsSkeleton, AccountsGridSkeleton } from '../../../shared/components/PageSkeletons';
 
 export const AccountsView: React.FC = () => {
   const { format, preferredCurrency } = useCurrency();
@@ -93,17 +94,17 @@ export const AccountsView: React.FC = () => {
   const getAccountIcon = (type: AccountType) => {
     switch (type) {
       case 'CASH':
-        return <Wallet className="w-5 h-5 text-emerald-600" />;
+        return <Wallet className="w-5 h-5 text-[#16A34A]" />;
       case 'BANK':
-        return <Landmark className="w-5 h-5 text-blue-600" />;
+        return <Landmark className="w-5 h-5 text-[#11181C]" />;
       case 'SAVINGS':
-        return <PiggyBank className="w-5 h-5 text-purple-600" />;
+        return <PiggyBank className="w-5 h-5 text-[#3F6212]" />;
       case 'CREDIT':
         return <CreditCard className="w-5 h-5 text-rose-600" />;
       case 'INVESTMENT':
         return <TrendingUp className="w-5 h-5 text-amber-600" />;
       default:
-        return <Coins className="w-5 h-5 text-slate-600" />;
+        return <Coins className="w-5 h-5 text-[#687076]" />;
     }
   };
 
@@ -112,16 +113,10 @@ export const AccountsView: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-emerald-700 mb-1">
-            <CreditCard className="w-5 h-5" />
-            <span className="text-xs font-bold uppercase tracking-wider">
-              Gestión Patrimonial
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-[26px] font-bold text-[#11181C] tracking-tight">
             Cuentas Financieras
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-[#687076] mt-0.5">
             Control de liquidez en efectivo, cuentas bancarias, tarjetas y transferencias entre divisas
           </p>
         </div>
@@ -131,8 +126,8 @@ export const AccountsView: React.FC = () => {
           <DSButton
             variant="outline"
             size="md"
-            className="min-h-[44px]"
-            leftIcon={<ArrowLeftRight className="w-4 h-4 text-emerald-600" />}
+            className="min-h-[42px]"
+            leftIcon={<ArrowLeftRight className="w-4 h-4 text-[#11181C]" />}
             onClick={() => {
               setTransferOriginId(undefined);
               setIsTransferModalOpen(true);
@@ -145,7 +140,7 @@ export const AccountsView: React.FC = () => {
           <DSButton
             variant="primary"
             size="md"
-            className="min-h-[44px]"
+            className="min-h-[42px]"
             leftIcon={<Plus className="w-4 h-4" />}
             onClick={() => {
               setEditingAccount(null);
@@ -158,43 +153,47 @@ export const AccountsView: React.FC = () => {
       </div>
 
       {/* Summary Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+      {isLoading ? (
+        <KpiCardsSkeleton count={4} columnsClass="grid-cols-2 sm:grid-cols-4 gap-3.5" />
+      ) : (
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <p className="text-[11px] font-medium text-[#687076]">
             Saldo Total Agregado
           </p>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums text-[#11181C] mt-1.5">
             {format(totalBalance)}
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] font-semibold text-blue-600 uppercase tracking-wider">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <p className="text-[11px] font-medium text-[#687076]">
             Bancos y Ahorro
           </p>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-blue-700 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums text-[#11181C] mt-1.5">
             {format(bankAndSavingsBalance)}
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <p className="text-[11px] font-medium text-[#687076]">
             Efectivo Líquido
           </p>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-emerald-700 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums text-[#16A34A] mt-1.5">
             {format(cashBalance)}
           </p>
         </div>
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-200/90 shadow-2xs">
-          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)]">
+          <p className="text-[11px] font-medium text-[#687076]">
             Total de Cuentas
           </p>
-          <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-slate-900 mt-1">
+          <p className="text-xl sm:text-2xl font-bold tabular-nums text-[#11181C] mt-1.5">
             {accounts.length}
           </p>
         </div>
       </div>
+      )}
 
       {/* Filter Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
@@ -208,58 +207,47 @@ export const AccountsView: React.FC = () => {
           label="Bancarias"
           isActive={filterType === 'BANK'}
           onClick={() => setFilterType('BANK')}
-          icon={<Landmark className="w-3.5 h-3.5 text-blue-600" />}
+          icon={<Landmark className="w-3.5 h-3.5" />}
           count={accounts.filter((a) => a.type === 'BANK').length}
         />
         <DSChip
           label="Efectivo"
           isActive={filterType === 'CASH'}
           onClick={() => setFilterType('CASH')}
-          icon={<Wallet className="w-3.5 h-3.5 text-emerald-600" />}
+          icon={<Wallet className="w-3.5 h-3.5" />}
           count={accounts.filter((a) => a.type === 'CASH').length}
         />
         <DSChip
           label="Ahorros"
           isActive={filterType === 'SAVINGS'}
           onClick={() => setFilterType('SAVINGS')}
-          icon={<PiggyBank className="w-3.5 h-3.5 text-purple-600" />}
+          icon={<PiggyBank className="w-3.5 h-3.5" />}
           count={accounts.filter((a) => a.type === 'SAVINGS').length}
         />
         <DSChip
           label="Crédito"
           isActive={filterType === 'CREDIT'}
           onClick={() => setFilterType('CREDIT')}
-          icon={<CreditCard className="w-3.5 h-3.5 text-rose-600" />}
+          icon={<CreditCard className="w-3.5 h-3.5" />}
           count={accounts.filter((a) => a.type === 'CREDIT').length}
         />
         <DSChip
           label="Inversión"
           isActive={filterType === 'INVESTMENT'}
           onClick={() => setFilterType('INVESTMENT')}
-          icon={<TrendingUp className="w-3.5 h-3.5 text-amber-600" />}
+          icon={<TrendingUp className="w-3.5 h-3.5" />}
           count={accounts.filter((a) => a.type === 'INVESTMENT').length}
         />
       </div>
 
       {/* Accounts Grid */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className="bg-white p-5 rounded-3xl border border-slate-100 shadow-2xs animate-pulse space-y-3"
-            >
-              <div className="w-10 h-10 rounded-2xl bg-slate-200" />
-              <div className="h-5 bg-slate-200 rounded w-1/2" />
-              <div className="h-7 bg-slate-100 rounded w-3/4" />
-            </div>
-          ))}
-        </div>
+        <AccountsGridSkeleton />
       ) : filteredAccounts.length === 0 ? (
-        <div className="p-10 text-center bg-white rounded-3xl border border-slate-200/90 my-4">
-          <CreditCard className="w-10 h-10 text-slate-300 mx-auto mb-2" />
-          <h3 className="text-base font-bold text-slate-800">Sin cuentas registradas</h3>
-          <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
+        <div className="p-10 text-center bg-white rounded-3xl border border-[#EAEDEB] my-4">
+          <CreditCard className="w-10 h-10 text-[#9BA1A6] mx-auto mb-2" />
+          <h3 className="text-base font-bold text-[#11181C]">Sin cuentas registradas</h3>
+          <p className="text-xs text-[#687076] mt-1 max-w-sm mx-auto">
             No tienes cuentas activas bajo el filtro seleccionado. Añade tu primera cuenta para organizar tus finanzas.
           </p>
           <div className="mt-4">
@@ -281,58 +269,58 @@ export const AccountsView: React.FC = () => {
           {filteredAccounts.map((account) => (
             <div
               key={account.id}
-              className={`bg-white rounded-3xl border p-5 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between ${
+              className={`bg-white rounded-3xl border p-5 shadow-[0_1px_2px_rgba(17,24,28,0.03)] hover:shadow-sm transition-all flex flex-col justify-between ${
                 account.isDefault
-                  ? 'border-emerald-300 ring-1 ring-emerald-500/10'
-                  : 'border-slate-200/90 hover:border-slate-300'
+                  ? 'border-[#11181C]/20 ring-1 ring-[#A3F732]/40'
+                  : 'border-[#EAEDEB] hover:border-[#D0D7D4]'
               }`}
             >
               {/* Card Header */}
               <div>
                 <div className="flex items-start justify-between gap-3 mb-3">
-                  <div className="w-11 h-11 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-2xl bg-[#F6F8F7] flex items-center justify-center shrink-0">
                     {getAccountIcon(account.type)}
                   </div>
                   <div className="flex items-center gap-1.5 flex-wrap justify-end">
                     {account.isDefault ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-                        <Star className="w-3 h-3 fill-emerald-600 text-emerald-600" /> Predeterminada
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212]">
+                        <Star className="w-3 h-3 fill-[#3F6212] text-[#3F6212]" /> Predeterminada
                       </span>
                     ) : (
                       <button
                         type="button"
                         onClick={() => handleSetDefault(account)}
-                        className="text-[11px] font-medium text-slate-400 hover:text-emerald-700 hover:bg-emerald-50 px-2 py-0.5 rounded-full transition-colors cursor-pointer"
+                        className="text-[11px] font-medium text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4] px-2.5 py-0.5 rounded-full transition-colors cursor-pointer"
                         title="Hacer cuenta predeterminada"
                       >
                         Establecer por defecto
                       </button>
                     )}
-                    <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#F3F5F4] text-[#11181C]">
                       {account.currency}
                     </span>
                   </div>
                 </div>
 
-                <h3 className="font-bold text-base text-slate-900 tracking-tight truncate">
+                <h3 className="font-bold text-base text-[#11181C] tracking-tight truncate">
                   {account.name}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[#687076] mt-0.5">
                   {ACCOUNT_TYPE_LABELS[account.type] || account.type}
                 </p>
 
                 {/* Big Formatted Balance */}
-                <div className="mt-4 pt-3 border-t border-slate-100">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block">
+                <div className="mt-4 pt-3 border-t border-[#F3F5F4]">
+                  <span className="text-[11px] font-medium text-[#687076] block">
                     Saldo Disponible
                   </span>
                   <span
-                    className={`text-2xl font-black font-mono tabular-nums tracking-tight block mt-0.5 ${
+                    className={`text-2xl font-bold tabular-nums tracking-tight block mt-0.5 ${
                       account.balance < 0
                         ? 'text-rose-600'
                         : account.balance === 0
-                        ? 'text-slate-600'
-                        : 'text-slate-900'
+                        ? 'text-[#687076]'
+                        : 'text-[#11181C]'
                     }`}
                   >
                     {format(account.balance, account.currency, { showCode: true })}
@@ -341,7 +329,7 @@ export const AccountsView: React.FC = () => {
               </div>
 
               {/* Card Footer Actions */}
-              <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="mt-5 pt-3 border-t border-[#F3F5F4] flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -349,7 +337,7 @@ export const AccountsView: React.FC = () => {
                     setIsTransferModalOpen(true);
                   }}
                   disabled={accounts.length < 2}
-                  className="min-h-[44px] flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold text-emerald-700 hover:bg-emerald-50 active:bg-emerald-100 transition-colors flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                  className="min-h-[42px] flex-1 py-1.5 px-2.5 rounded-full text-xs font-semibold text-[#11181C] bg-[#F6F8F7] hover:bg-[#ECFCCB] hover:text-[#3F6212] transition-colors flex items-center justify-center gap-1.5 disabled:opacity-40 cursor-pointer"
                 >
                   <ArrowLeftRight className="w-3.5 h-3.5" />
                   <span>Transferir</span>
@@ -362,7 +350,7 @@ export const AccountsView: React.FC = () => {
                       setEditingAccount(account);
                       setIsAccountModalOpen(true);
                     }}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+                    className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-full text-[#687076] hover:text-[#11181C] hover:bg-[#F3F5F4] transition-colors cursor-pointer"
                     aria-label="Editar cuenta"
                   >
                     <Edit2 className="w-4 h-4" />
@@ -371,7 +359,7 @@ export const AccountsView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setDeleteConfirmId(account.id)}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                    className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-full text-[#687076] hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                     aria-label="Eliminar cuenta"
                   >
                     <Trash2 className="w-4 h-4" />

@@ -100,12 +100,12 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
   const [isMobileExpanded, setIsMobileExpanded] = React.useState(false);
 
   return (
-    <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs space-y-4">
+    <div className="bg-white rounded-3xl p-4 sm:p-5 border border-[#EAEDEB] shadow-[0_1px_2px_rgba(17,24,28,0.03)] space-y-4">
       {/* Top row: Search input & Type pills & Reset */}
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         {/* Search Input */}
         <div className="relative flex-1">
-          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+          <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#9BA1A6]">
             <Search className="w-4 h-4" />
           </div>
           <input
@@ -118,19 +118,19 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
               })
             }
             placeholder="Buscar por descripción o notas..."
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 transition-colors"
+            className="w-full pl-9 pr-4 py-2 bg-[#F6F8F7] border border-[#EAEDEB] rounded-xl text-xs sm:text-sm text-[#11181C] placeholder:text-[#9BA1A6] focus:outline-none focus:ring-2 focus:ring-[#A3F732]/40 focus:border-[#11181C] transition-colors"
           />
         </div>
 
         {/* Type pills: Todos / Gastos / Ingresos */}
-        <div className="flex items-center justify-between sm:justify-start gap-1 bg-slate-100 p-1 rounded-xl shrink-0">
+        <div className="flex items-center justify-between sm:justify-start gap-1 bg-[#F3F5F4] p-1 rounded-full border border-[#EAEDEB] shrink-0">
           <button
             type="button"
             onClick={() => handleTypeChange(undefined)}
-            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
               !filters.type
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-[#11181C] text-[#A3F732] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
             Todos
@@ -138,10 +138,10 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
           <button
             type="button"
             onClick={() => handleTypeChange('EXPENSE')}
-            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
               filters.type === 'EXPENSE'
-                ? 'bg-white text-rose-600 shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-rose-600 text-white shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
             <TrendingDown className="w-3.5 h-3.5" />
@@ -150,10 +150,10 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
           <button
             type="button"
             onClick={() => handleTypeChange('INCOME')}
-            className={`flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
+            className={`flex-1 sm:flex-initial px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1 ${
               filters.type === 'INCOME'
-                ? 'bg-white text-emerald-600 shadow-xs'
-                : 'text-slate-500 hover:text-slate-800'
+                ? 'bg-[#A3F732] text-[#0F1705] shadow-xs'
+                : 'text-[#687076] hover:text-[#11181C]'
             }`}
           >
             <TrendingUp className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
           <button
             type="button"
             onClick={onReset}
-            className="px-3 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-xl transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+            className="px-3.5 py-1.5 text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 rounded-full transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
             title="Restablecer todos los filtros"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -180,12 +180,12 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
         <button
           type="button"
           onClick={() => setIsMobileExpanded(!isMobileExpanded)}
-          className="flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-emerald-700 transition-colors py-1 cursor-pointer"
+          className="flex items-center gap-1.5 text-xs font-semibold text-[#11181C] hover:text-[#3F6212] transition-colors py-1 cursor-pointer"
         >
-          <Filter className="w-3.5 h-3.5 text-emerald-600" />
+          <Filter className="w-3.5 h-3.5 text-[#16A34A]" />
           <span>{isMobileExpanded ? 'Ocultar filtros avanzados' : 'Filtros avanzados (categoría, cuenta, fechas)'}</span>
           {activeFiltersCount > 0 && (
-            <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center justify-center">
+            <span className="w-5 h-5 rounded-full bg-[#ECFCCB] text-[#3F6212] text-[10px] font-bold flex items-center justify-center">
               {activeFiltersCount}
             </span>
           )}
@@ -193,13 +193,13 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
       </div>
 
       {/* Collapsible Advanced Filters Section */}
-      <div className={`${isMobileExpanded ? 'block' : 'hidden'} md:block space-y-4 pt-2 border-t md:border-t-0 border-slate-100`}>
+      <div className={`${isMobileExpanded ? 'block' : 'hidden'} md:block space-y-4 pt-2 border-t md:border-t-0 border-[#EAEDEB]`}>
         {/* Dropdowns for Category, Account and Date Range */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Categoría */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
-            <Tag className="w-3 h-3 text-slate-400" />
+          <label className="block text-[11px] font-semibold text-[#687076] uppercase tracking-wider mb-1 flex items-center gap-1">
+            <Tag className="w-3 h-3 text-[#9BA1A6]" />
             <span>Categoría</span>
           </label>
           <select
@@ -210,7 +210,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
                 categoryId: e.target.value || undefined,
               })
             }
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 cursor-pointer"
+            className="w-full px-3 py-2 bg-[#F6F8F7] border border-[#EAEDEB] rounded-xl text-xs text-[#11181C] focus:outline-none focus:ring-2 focus:ring-[#A3F732]/40 focus:border-[#11181C] cursor-pointer"
           >
             <option value="">Todas las categorías</option>
             {categories.map((cat) => (
@@ -223,8 +223,8 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
 
         {/* Cuenta */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
-            <CreditCard className="w-3 h-3 text-slate-400" />
+          <label className="block text-[11px] font-semibold text-[#687076] uppercase tracking-wider mb-1 flex items-center gap-1">
+            <CreditCard className="w-3 h-3 text-[#9BA1A6]" />
             <span>Cuenta</span>
           </label>
           <select
@@ -235,7 +235,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
                 accountId: e.target.value || undefined,
               })
             }
-            className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 cursor-pointer"
+            className="w-full px-3 py-2 bg-[#F6F8F7] border border-[#EAEDEB] rounded-xl text-xs text-[#11181C] focus:outline-none focus:ring-2 focus:ring-[#A3F732]/40 focus:border-[#11181C] cursor-pointer"
           >
             <option value="">Todas las cuentas</option>
             {accounts.map((acc) => (
@@ -248,8 +248,8 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
 
         {/* Fecha Desde */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
-            <Calendar className="w-3 h-3 text-slate-400" />
+          <label className="block text-[11px] font-semibold text-[#687076] uppercase tracking-wider mb-1 flex items-center gap-1">
+            <Calendar className="w-3 h-3 text-[#9BA1A6]" />
             <span>Fecha Desde</span>
           </label>
           <input
@@ -261,16 +261,16 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
                 startDate: e.target.value || undefined,
               })
             }
-            className={`w-full px-3 py-1.5 bg-slate-50 border rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer ${
-              isDateRangeInvalid ? 'border-red-400 bg-red-50/40' : 'border-slate-200'
+            className={`w-full px-3 py-1.5 bg-[#F6F8F7] border rounded-xl text-xs text-[#11181C] focus:outline-none focus:ring-2 focus:ring-[#A3F732]/40 focus:border-[#11181C] cursor-pointer ${
+              isDateRangeInvalid ? 'border-rose-400 bg-rose-50/40' : 'border-[#EAEDEB]'
             }`}
           />
         </div>
 
         {/* Fecha Hasta */}
         <div>
-          <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1">
-            <Calendar className="w-3 h-3 text-slate-400" />
+          <label className="block text-[11px] font-semibold text-[#687076] uppercase tracking-wider mb-1 flex items-center gap-1">
+            <Calendar className="w-3 h-3 text-[#9BA1A6]" />
             <span>Fecha Hasta</span>
           </label>
           <input
@@ -282,35 +282,35 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
                 endDate: e.target.value || undefined,
               })
             }
-            className={`w-full px-3 py-1.5 bg-slate-50 border rounded-xl text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 cursor-pointer ${
-              isDateRangeInvalid ? 'border-red-400 bg-red-50/40' : 'border-slate-200'
+            className={`w-full px-3 py-1.5 bg-[#F6F8F7] border rounded-xl text-xs text-[#11181C] focus:outline-none focus:ring-2 focus:ring-[#A3F732]/40 focus:border-[#11181C] cursor-pointer ${
+              isDateRangeInvalid ? 'border-rose-400 bg-rose-50/40' : 'border-[#EAEDEB]'
             }`}
           />
         </div>
       </div>
 
       {/* Date presets shortcuts */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EAEDEB] text-xs">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] text-slate-400 font-medium">Accesos rápidos:</span>
+          <span className="text-[11px] text-[#9BA1A6] font-medium">Accesos rápidos:</span>
           <button
             type="button"
             onClick={() => handleApplyPreset('THIS_MONTH')}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors cursor-pointer"
+            className="px-3 py-1 rounded-full bg-[#F3F5F4] hover:bg-[#EAEDEB] text-[#11181C] text-[11px] font-medium transition-colors cursor-pointer"
           >
             Este mes
           </button>
           <button
             type="button"
             onClick={() => handleApplyPreset('LAST_MONTH')}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors cursor-pointer"
+            className="px-3 py-1 rounded-full bg-[#F3F5F4] hover:bg-[#EAEDEB] text-[#11181C] text-[11px] font-medium transition-colors cursor-pointer"
           >
             Mes anterior
           </button>
           <button
             type="button"
             onClick={() => handleApplyPreset('THIS_YEAR')}
-            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-medium transition-colors cursor-pointer"
+            className="px-3 py-1 rounded-full bg-[#F3F5F4] hover:bg-[#EAEDEB] text-[#11181C] text-[11px] font-medium transition-colors cursor-pointer"
           >
             Este año
           </button>
@@ -318,7 +318,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
             <button
               type="button"
               onClick={() => handleApplyPreset('ALL')}
-              className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-medium transition-colors cursor-pointer"
+              className="px-3 py-1 rounded-full bg-[#F3F5F4] hover:bg-[#EAEDEB] text-[#687076] text-[11px] font-medium transition-colors cursor-pointer"
             >
               Cualquier fecha
             </button>
@@ -326,7 +326,7 @@ export const TransactionFiltersBar: React.FC<TransactionFiltersBarProps> = ({
         </div>
 
         {isDateRangeInvalid && (
-          <div className="flex items-center gap-1 text-red-600 text-[11px] font-semibold">
+          <div className="flex items-center gap-1 text-rose-600 text-[11px] font-semibold">
             <AlertCircle className="w-3.5 h-3.5" />
             <span>La fecha de inicio debe ser menor o igual a la de fin</span>
           </div>
